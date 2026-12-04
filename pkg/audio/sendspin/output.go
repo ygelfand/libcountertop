@@ -293,6 +293,9 @@ func (o *Output) Stand(down bool) {
 	}
 }
 
+// Sendspin is rendered on the speaker's clock, outside the foreground queue.
+func (o *Output) MixAnnouncements() bool { return true }
+
 func (o *Output) Duck(on bool) {
 	gain := float32(1)
 	if on {

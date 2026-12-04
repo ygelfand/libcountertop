@@ -23,14 +23,16 @@ type Background interface {
 }
 
 type Driver[P Player] struct {
-	p P
+	p       P
+	control sync.Mutex
 
 	mu  sync.Mutex
 	now *Claim
 	bg  Background
 	arb *background.Arbiter
 
-	yielded bool
+	yielded    bool
+	announcing bool
 }
 
 func NewDriver[P Player](p P) *Driver[P] { return &Driver[P]{p: p} }
@@ -56,7 +58,13 @@ func (d *Driver[P]) Backgrounds() *background.Arbiter {
 	return d.arb
 }
 
+// Announcement identifies a foreground announcement that may mix with a
+// background producer. Other claims retain exclusive access to the speaker.
+const Announcement = "announce"
+
 func (d *Driver[P]) Claim(name string, play func(ctx context.Context, p P) error) *Claim {
+	d.control.Lock()
+	defer d.control.Unlock()
 	ctx, cancel := context.WithCancel(context.Background())
 	c := &Claim{name: name, cancel: cancel, done: make(chan struct{})}
 
@@ -74,7 +82,9 @@ func (d *Driver[P]) Claim(name string, play func(ctx context.Context, p P) error
 
 		if err := play(ctx, d.p); err != nil {
 			c.fail(err)
-			return
+			if name != Announcement {
+				return
+			}
 		}
 		c.mark(d.await(ctx))
 	}()
@@ -104,6 +114,8 @@ func (d *Driver[P]) Sound(s schema.Stream, level float64, snd tone.Sound) {
 }
 
 func (d *Driver[P]) Silence() {
+	d.control.Lock()
+	defer d.control.Unlock()
 	d.mu.Lock()
 	c := d.now
 	d.now = nil
@@ -134,19 +146,28 @@ func (d *Driver[P]) release(c *Claim) {
 
 func (d *Driver[P]) settle() {
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	// Serialize background transitions with claim ownership. An older release
+	// must not undo the hold or ducking of the next claim.
 	want := d.now != nil
-	if want == d.yielded {
-		d.mu.Unlock()
-		return
-	}
-	d.yielded = want
 	bg := d.bg
-	d.mu.Unlock()
-
 	if bg == nil {
 		return
 	}
-	bg.Stand(want)
+	announce := want && d.now.name == Announcement && d.arb != nil && bg == d.arb
+	want = want && !announce
+	// Hold before removing ducking; duck before releasing an exclusive hold.
+	if want && !d.yielded {
+		bg.Stand(true)
+	}
+	if announce != d.announcing {
+		d.arb.Announce(announce)
+		d.announcing = announce
+	}
+	if !want && d.yielded {
+		bg.Stand(false)
+	}
+	d.yielded = want
 }
 
 func (d *Driver[P]) await(ctx context.Context) time.Time {
