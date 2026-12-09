@@ -72,7 +72,10 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 	server := opts.Server
 	server.Oracle = func() string { return r.settings.Read().Oracle }
 	server.Bundle = func() string { return r.settings.Read().Bundle }
-	server.Forecast = func() string { return r.settings.Read().Forecast }
+	server.Forecast = func() cast.Forecast {
+		c := r.settings.Read()
+		return cast.Forecast{URL: c.Forecast, Identity: c.ForecastID}
+	}
 	server.Credentials = r.credentials
 	r.server = New(server)
 	return r
@@ -99,7 +102,8 @@ func (r *Receiver) apply(was, now schema.Cast) {
 	if was.Receiver != now.Receiver {
 		r.turn(now.Receiver)
 	}
-	if was.Oracle != now.Oracle || was.Bundle != now.Bundle || was.Forecast != now.Forecast {
+	if was.Oracle != now.Oracle || was.Bundle != now.Bundle || was.Forecast != now.Forecast ||
+		was.ForecastID != now.ForecastID {
 		r.server.Retarget()
 	}
 }

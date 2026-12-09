@@ -14,16 +14,23 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/audio/timed"
 	"github.com/ygelfand/libcountertop/pkg/fetch"
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/media/cast/preferences"
+	"github.com/ygelfand/libcountertop/pkg/media/castgroups"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	"github.com/ygelfand/libcountertop/pkg/media/urlplayer"
 	mdns "github.com/ygelfand/libcountertop/pkg/network/advertise"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
 
-const describeWait = 5 * time.Second
+const (
+	describeWait  = 5 * time.Second
+	appDeviceWait = 30 * time.Second
+)
+
+var errNoForecast = errors.New("cast: no forecast signer configured")
 
 type Config struct {
 	Name         func() string
@@ -42,16 +49,19 @@ type Config struct {
 	AppDir          string
 	Oracle          func() string
 	Bundle          func() string
-	Forecast        func() string
+	Forecast        func() cast.Forecast
 	Synced          func(do func()) (stop func())
 	Credentials     func(*cast.Credentials)
 	Notice          func(title, body string)
 
-	Volume   Volume
-	Video    func() playback.Target
-	Output   func(ended func()) playback.Output
-	Resample func(from int) func(stereo []int16) []int16
-	Apps     []cast.Maker
+	Volume      Volume
+	GroupOutput *timed.Output
+	GroupTurns  castgroups.Arbitration
+	GroupMedia  castgroups.Media
+	Video       func() playback.Target
+	Output      func(ended func()) playback.Output
+	Resample    func(from int) func(stereo []int16) []int16
+	Apps        []cast.Maker
 
 	Preferences preferences.Provider
 }
@@ -64,18 +74,28 @@ type Server struct {
 	listener net.Listener
 	setup    *http.Server
 	advert   *cast.Advertiser
+	zone     *cast.Zone
+	zoneIn   *zoneListener
 	stop     context.CancelFunc
 
 	loud    *loudness
 	refused *refused
 
 	keys      *keys
+	forecast  *forecastChain
+	groups    *groups
 	protocols []cast.Protocol
 	player    *urlplayer.Player
 }
 
 func New(c Config) *Server {
-	return &Server{config: c, loud: newLoudness(c.Volume), refused: newRefused()}
+	return &Server{
+		config:   c,
+		loud:     newLoudness(c.Volume),
+		refused:  newRefused(),
+		forecast: &forecastChain{forecast: c.Forecast},
+		groups:   newGroups(store(c.AppDir)("multizone")),
+	}
 }
 
 func (s *Server) current() *cast.Service {
@@ -95,6 +115,35 @@ func (s *Server) Setup() http.Handler {
 		}
 		setup.Handler.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) appDevice(app, id string) (cast.AppDevice, error) {
+	if app != cast.HomeApp {
+		return cast.AppDevice{}, cast.ErrUnknownApp
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), appDeviceWait)
+	defer cancel()
+	f, chain, err := s.forecast.get(ctx)
+	if err != nil {
+		return cast.AppDevice{}, err
+	}
+	return f.AppDevice(ctx, chain, id)
+}
+
+func (s *Server) sign(e *cast.Eureka) error {
+	ctx, cancel := context.WithTimeout(context.Background(), appDeviceWait)
+	defer cancel()
+	f, chain, err := s.forecast.get(ctx)
+	if err != nil {
+		return err
+	}
+	e.DeviceInfo.HotspotBSSID = cast.HotspotBSSID(chain[0])
+	signed, err := f.EurekaSign(ctx, chain, *e)
+	if err != nil {
+		return err
+	}
+	e.Sign = signed
+	return nil
 }
 
 func (s *Server) Retarget() {
@@ -243,12 +292,53 @@ func (s *Server) Up() error {
 		service.Receiver.Player = s.player
 	}
 	started := time.Now()
+	grouped := s.config.Forecast().URL != ""
 	service.Receiver.Eureka = func() cast.Eureka {
 		e := cast.NewEureka(advert.Device(), s.config.Manufacturer, s.config.Version)
-		e.IP = s.config.Address()
-		e.Timezone = s.config.Timezone()
-		e.Uptime = time.Since(started).Seconds()
+		e.Place(s.config.Address(), s.config.Timezone(), time.Since(started).Seconds())
+		e.DeviceInfo.PublicKey = s.keys.authority.PublicKey()
+		if chain := s.forecast.cached(); chain != nil {
+			e.DeviceInfo.HotspotBSSID = cast.HotspotBSSID(chain[0])
+		}
+		e.Multizone.Groups = s.groups.all()
+		if !grouped {
+			withoutGroups(&e)
+		}
 		return e
+	}
+	zone := cast.NewZone(device.UDN(), cast.ZoneRecords(device.CloudID(), s.groups.all()))
+	var following *castgroups.Groups
+	if grouped {
+		following = s.following(device)
+		following.Follow(s.groups.all())
+		service.Receiver.JoinGroup = func(g cast.MultizoneGroup) error {
+			err := s.groups.join(g)
+			slog.Info("joined a cast group", "uuid", g.UUID, "name", g.Name, "err", err)
+			zone.Set(cast.ZoneRecords(device.CloudID(), s.groups.all()))
+			following.Follow(s.groups.all())
+			return err
+		}
+		service.Receiver.LeaveGroup = func(uuid string) error {
+			err := s.groups.leave(uuid)
+			slog.Info("left a cast group", "uuid", uuid, "err", err)
+			zone.Set(cast.ZoneRecords(device.CloudID(), s.groups.all()))
+			following.Follow(s.groups.all())
+			return err
+		}
+	}
+	service.Receiver.Sign = func(e *cast.Eureka) error {
+		err := s.sign(e)
+		if err != nil {
+			slog.Warn("no eureka signature for a cast sender", "err", err)
+		}
+		return err
+	}
+	service.Receiver.AppDevice = func(app string) (cast.AppDevice, error) {
+		d, err := s.appDevice(app, advert.Device().CloudID())
+		if err != nil {
+			slog.Warn("no app-device id for a cast sender", "app", app, "err", err)
+		}
+		return d, err
 	}
 	service.Receiver.Setup = func(kind string, data json.RawMessage) {
 		slog.Debug("a cast sender sent a setup request", "type", kind, "data", string(data))
@@ -279,6 +369,7 @@ func (s *Server) Up() error {
 		ReadHeaderTimeout: 5 * time.Second,
 		Handler: cast.SetupHandler(
 			service.Receiver.Eureka,
+			service.Receiver.Sign,
 			s.config.Logo,
 			func(req *http.Request, status int) {
 				slog.Debug(
@@ -302,7 +393,16 @@ func (s *Server) Up() error {
 		}
 	})
 
+	var zoneIn *zoneListener
+	if grouped {
+		zoneIn, err = listenZone(ctx, s.groupCertificate)
+		if err != nil {
+			slog.Warn("the cast zone port is not listening", "port", cast.ZonePort, "err", err)
+		}
+	}
+
 	s.listener, s.advert, s.service, s.stop = listener, advert, service, stop
+	s.zone, s.zoneIn = zone, zoneIn
 	s.loud.serve(service)
 	safe.Go("cast accept", func() { accept(ctx, listener, service) })
 
@@ -315,6 +415,25 @@ func (s *Server) Up() error {
 			return advert.Close, nil
 		})
 	})
+	if grouped {
+		safe.Go("cast zone advertise", func() {
+			mdns.Advertise(ctx, "cast zone", func(ips []net.IP) (func(), error) {
+				if err := zone.On(host, mdns.Strings(ips)); err != nil {
+					return nil, err
+				}
+				return zone.Close, nil
+			})
+		})
+		safe.Go("cast groups", func() {
+			stop := s.config.Volume.Listen(func(level int) {
+				following.Report(float32(level)/100, s.config.Volume.Muted())
+			})
+			defer stop()
+			if err := following.Run(ctx); err != nil {
+				slog.Warn("cast groups stopped", "err", err)
+			}
+		})
+	}
 
 	slog.Info("the cast receiver is up", "name", name, "port", cast.Port)
 	return nil
@@ -330,11 +449,11 @@ func (s *Server) env(name string, device cast.Device) cast.Env {
 		Long:   fetch.Client(0),
 		Video:  s.config.Video,
 		Attest: func(ctx context.Context, appID, sessionID, privateData, claimTemplate string) (map[string]string, error) {
-			base := s.config.Forecast()
-			if base == "" {
-				return nil, errors.New("cast: no forecast signer configured")
+			f := s.config.Forecast()
+			if f.URL == "" {
+				return nil, errNoForecast
 			}
-			f := cast.Forecast{URL: base, Client: fetch.Client(30 * time.Second)}
+			f.Client = fetch.Client(30 * time.Second)
 			peer, key, err := cast.NewPeer(name, time.Now())
 			if err != nil {
 				return nil, err
@@ -453,6 +572,14 @@ func (s *Server) Down() {
 	if s.advert != nil {
 		s.advert.Close()
 		s.advert = nil
+	}
+	if s.zone != nil {
+		s.zone.Close()
+		s.zone = nil
+	}
+	if s.zoneIn != nil {
+		s.zoneIn.close()
+		s.zoneIn = nil
 	}
 	if s.listener != nil {
 		_ = s.listener.Close()

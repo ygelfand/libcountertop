@@ -7,7 +7,8 @@ type Cast struct {
 
 	Oracle   string `json:"oracle,omitempty"`
 	Bundle   string `json:"bundle,omitempty"`
-	Forecast string `json:"forecast,omitempty"`
+	Forecast   string `json:"forecast,omitempty"`
+	ForecastID string `json:"forecastId,omitempty"`
 
 	YouTube YouTube `json:"youtube,omitzero"`
 }

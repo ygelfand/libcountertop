@@ -119,6 +119,7 @@ func TestTheSwitchIsPublished(t *testing.T) {
 		"cast_oracle",
 		"cast_bundle",
 		"cast_forecast",
+		"cast_forecast_id",
 		"cast_credentials",
 		"cast_credentials_expire",
 	}

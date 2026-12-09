@@ -54,6 +54,7 @@ var Shared = Coverage{
 		"Cast.Oracle":               "cast.oracle",
 		"Cast.Bundle":               "cast.bundle",
 		"Cast.Forecast":             "cast.forecast",
+		"Cast.ForecastID":           "cast.forecast_id",
 		"Dial.Enabled":              "dial.enabled",
 		"Dial.KeepPlaying":          "dial.keep_playing",
 		"Sendspin.Enabled":          "media.sendspin",

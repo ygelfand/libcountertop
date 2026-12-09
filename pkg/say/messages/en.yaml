@@ -742,6 +742,7 @@ cast:
   entity:
     bundle: Cast bundle
     forecast: Cast forecast
+    forecast_id: Cast forecast identity
     oracle: Cast oracle
     receiver: Cast receiver
     youtube:
@@ -756,6 +757,9 @@ cast:
     forecast:
       _: Forecast
       help: URL of a forecast signing service, used when Bundle gives nothing and Oracle is empty
+    forecast_id:
+      _: Forecast identity
+      help: Identity MAC; empty uses the default
     oracle:
       _: Oracle
       help: URL of a cast oracle for credentials when Bundle gives nothing; empty with no Forecast self-issues
