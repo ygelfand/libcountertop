@@ -743,6 +743,7 @@ cast:
     bundle: Cast bundle
     forecast: Cast forecast
     forecast_id: Cast forecast identity
+    multizone: Cast speaker groups
     oracle: Cast oracle
     receiver: Cast receiver
     youtube:
@@ -760,6 +761,9 @@ cast:
     forecast_id:
       _: Forecast identity
       help: Identity MAC; empty uses the default
+    multizone:
+      _: Speaker groups
+      help: Join Google Home speaker groups and link to a Home; needs Forecast
     oracle:
       _: Oracle
       help: URL of a cast oracle for credentials when Bundle gives nothing; empty with no Forecast self-issues

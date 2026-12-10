@@ -739,6 +739,8 @@ cast:
   entity:
     bundle: Cast bundle
     forecast: Cast forecast
+    forecast_id: Identità forecast Cast
+    multizone: Gruppi di altoparlanti Cast
     oracle: Cast oracle
     receiver: Ricevitore Cast
     youtube:
@@ -753,6 +755,12 @@ cast:
     forecast:
       _: Forecast
       help: URL di un servizio di firma forecast, usato quando il pacchetto non dà nulla e Oracle è vuoto
+    forecast_id:
+      _: Identità forecast
+      help: MAC dell'identità; vuoto usa quella predefinita
+    multizone:
+      _: Gruppi di altoparlanti
+      help: Entra nei gruppi di altoparlanti di Google Home e collega a una casa; richiede Forecast
     oracle:
       _: Oracle
       help: URL di un oracle per le credenziali cast quando il pacchetto non dà nulla; vuoto senza forecast le genera da sé

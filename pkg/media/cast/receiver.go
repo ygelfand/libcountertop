@@ -217,6 +217,8 @@ func (r *Receiver) Receive(m Message) ([]Message, error) {
 		return r.setup(m)
 	case NSDiscovery:
 		return r.discovery(m)
+	case NSMultizone:
+		return r.zone(m)
 	}
 
 	if p := r.protocol(m.Namespace); p != nil {

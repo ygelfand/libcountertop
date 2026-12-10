@@ -76,6 +76,7 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 		c := r.settings.Read()
 		return cast.Forecast{URL: c.Forecast, Identity: c.ForecastID}
 	}
+	server.Multizone = func() bool { return r.settings.Read().Multizone }
 	server.Credentials = r.credentials
 	r.server = New(server)
 	return r
@@ -101,6 +102,9 @@ func (r *Receiver) save(s Setting, v string) error {
 func (r *Receiver) apply(was, now schema.Cast) {
 	if was.Receiver != now.Receiver {
 		r.turn(now.Receiver)
+	} else if now.Receiver && was.Multizone != now.Multizone {
+		r.turn(false)
+		r.turn(true)
 	}
 	if was.Oracle != now.Oracle || was.Bundle != now.Bundle || was.Forecast != now.Forecast ||
 		was.ForecastID != now.ForecastID {

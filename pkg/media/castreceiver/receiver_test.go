@@ -120,6 +120,7 @@ func TestTheSwitchIsPublished(t *testing.T) {
 		"cast_bundle",
 		"cast_forecast",
 		"cast_forecast_id",
+		"cast_multizone",
 		"cast_credentials",
 		"cast_credentials_expire",
 	}

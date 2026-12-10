@@ -739,6 +739,8 @@ cast:
   entity:
     bundle: Cast bundle
     forecast: Cast forecast
+    forecast_id: Danh tính forecast Cast
+    multizone: Nhóm loa Cast
     oracle: Cast oracle
     receiver: Bộ nhận Cast
     youtube:
@@ -753,6 +755,12 @@ cast:
     forecast:
       _: Forecast
       help: URL của dịch vụ ký forecast, dùng khi gói không cho gì và Oracle để trống
+    forecast_id:
+      _: Danh tính forecast
+      help: MAC danh tính; để trống dùng mặc định
+    multizone:
+      _: Nhóm loa
+      help: Tham gia nhóm loa Google Home và liên kết với một nhà; cần Forecast
     oracle:
       _: Oracle
       help: URL của oracle cấp chứng thực cast khi gói không cho gì; để trống mà không có forecast thì tự cấp

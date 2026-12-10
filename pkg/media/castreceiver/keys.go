@@ -45,7 +45,7 @@ type keys struct {
 	oracle   func() string
 	bundle   func() string
 	forecast func() cast.Forecast
-	synced  func(do func()) (stop func())
+	synced   func(do func()) (stop func())
 
 	bundlePath string
 	tried      string

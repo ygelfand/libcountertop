@@ -19,6 +19,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/media/cast/preferences"
 	"github.com/ygelfand/libcountertop/pkg/media/castgroups"
+	"github.com/ygelfand/libcountertop/pkg/media/castreceiver/ccs"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	"github.com/ygelfand/libcountertop/pkg/media/urlplayer"
 	mdns "github.com/ygelfand/libcountertop/pkg/network/advertise"
@@ -50,6 +51,7 @@ type Config struct {
 	Oracle          func() string
 	Bundle          func() string
 	Forecast        func() cast.Forecast
+	Multizone       func() bool
 	Synced          func(do func()) (stop func())
 	Credentials     func(*cast.Credentials)
 	Notice          func(title, body string)
@@ -292,18 +294,19 @@ func (s *Server) Up() error {
 		service.Receiver.Player = s.player
 	}
 	started := time.Now()
-	grouped := s.config.Forecast().URL != ""
+	grouped := s.config.Multizone() && s.config.Forecast().URL != ""
 	service.Receiver.Eureka = func() cast.Eureka {
 		e := cast.NewEureka(advert.Device(), s.config.Manufacturer, s.config.Version)
 		e.Place(s.config.Address(), s.config.Timezone(), time.Since(started).Seconds())
 		e.DeviceInfo.PublicKey = s.keys.authority.PublicKey()
+		if !grouped {
+			withoutGroups(&e)
+			return e
+		}
 		if chain := s.forecast.cached(); chain != nil {
 			e.DeviceInfo.HotspotBSSID = cast.HotspotBSSID(chain[0])
 		}
 		e.Multizone.Groups = s.groups.all()
-		if !grouped {
-			withoutGroups(&e)
-		}
 		return e
 	}
 	zone := cast.NewZone(device.UDN(), cast.ZoneRecords(device.CloudID(), s.groups.all()))
@@ -326,19 +329,21 @@ func (s *Server) Up() error {
 			return err
 		}
 	}
-	service.Receiver.Sign = func(e *cast.Eureka) error {
-		err := s.sign(e)
-		if err != nil {
-			slog.Warn("no eureka signature for a cast sender", "err", err)
+	if grouped {
+		service.Receiver.Sign = func(e *cast.Eureka) error {
+			err := s.sign(e)
+			if err != nil {
+				slog.Warn("no eureka signature for a cast sender", "err", err)
+			}
+			return err
 		}
-		return err
-	}
-	service.Receiver.AppDevice = func(app string) (cast.AppDevice, error) {
-		d, err := s.appDevice(app, advert.Device().CloudID())
-		if err != nil {
-			slog.Warn("no app-device id for a cast sender", "app", app, "err", err)
+		service.Receiver.AppDevice = func(app string) (cast.AppDevice, error) {
+			d, err := s.appDevice(app, advert.Device().CloudID())
+			if err != nil {
+				slog.Warn("no app-device id for a cast sender", "app", app, "err", err)
+			}
+			return d, err
 		}
-		return d, err
 	}
 	service.Receiver.Setup = func(kind string, data json.RawMessage) {
 		slog.Debug("a cast sender sent a setup request", "type", kind, "data", string(data))
@@ -433,6 +438,17 @@ func (s *Server) Up() error {
 				slog.Warn("cast groups stopped", "err", err)
 			}
 		})
+		presence := ccs.New(ccs.Config{
+			Keep:     store(s.config.AppDir),
+			Device:   advert.Device,
+			Forecast: s.forecast.get,
+			Build:    cast.CastBuild,
+			Client:   fetch.Client(appDeviceWait),
+			Volume: func() (float64, bool) {
+				return float64(s.config.Volume.Level()) / 100, s.config.Volume.Muted()
+			},
+		})
+		safe.Go("cast cloud presence", func() { presence.Run(ctx) })
 	}
 
 	slog.Info("the cast receiver is up", "name", name, "port", cast.Port)

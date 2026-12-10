@@ -6,6 +6,44 @@ import (
 	"testing"
 )
 
+func zoneReceiver() *Receiver {
+	r := NewReceiver("Den")
+	r.Identity = func() Device {
+		return Device{ID: "0123456789abcdef0123456789abcdef", Name: "Den", Profile: SmartSpeaker}
+	}
+	r.JoinGroup = func(MultizoneGroup) error { return nil }
+	r.LeaveGroup = func(string) error { return nil }
+	return r
+}
+
+func TestMultizoneStatusListsThisDeviceAlone(t *testing.T) {
+	out, err := zoneReceiver().Receive(from(SenderID, NSMultizone, `{"type":"GET_STATUS","requestId":7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out) != 1 || out[0].Namespace != NSMultizone || out[0].Destination != SenderID {
+		t.Fatalf("answered %+v", out)
+	}
+	want := `{"requestId":7,"type":"MULTIZONE_STATUS","status":{"devices":[{"capabilities":196612,"deviceId":"01234567-89ab-cdef-0123-456789abcdef","name":"Den","volume":{"level":1,"muted":false}}],"isMultichannel":false}}`
+	if out[0].Payload != want {
+		t.Errorf("payload %s", out[0].Payload)
+	}
+}
+
+func TestMultizoneStatusIsUnspokenWithoutGroups(t *testing.T) {
+	r := zoneReceiver()
+	r.JoinGroup = nil
+	var unspoken string
+	r.Unspoken = func(namespace, kind string) { unspoken = namespace + " " + kind }
+	out, err := r.Receive(from(SenderID, NSMultizone, `{"type":"GET_STATUS","requestId":7}`))
+	if err != nil || len(out) != 0 {
+		t.Fatalf("answered %+v, %v", out, err)
+	}
+	if unspoken != NSMultizone+" GET_STATUS" {
+		t.Errorf("unspoken %q", unspoken)
+	}
+}
+
 func TestJoinGroupIsAnsweredOKWithNoData(t *testing.T) {
 	r := NewReceiver("Kitchen")
 	var joined MultizoneGroup

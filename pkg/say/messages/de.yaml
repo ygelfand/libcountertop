@@ -739,6 +739,8 @@ cast:
   entity:
     bundle: Cast-Bundle
     forecast: Cast-Forecast
+    forecast_id: Cast-Forecast-Identität
+    multizone: Cast-Lautsprechergruppen
     oracle: Cast-Oracle
     receiver: Cast-Receiver
     youtube:
@@ -753,6 +755,12 @@ cast:
     forecast:
       _: Forecast
       help: URL eines Forecast-Signierdienstes, genutzt wenn Bundle nichts liefert und Oracle leer ist
+    forecast_id:
+      _: Forecast-Identität
+      help: Identitäts-MAC; leer nutzt den Standard
+    multizone:
+      _: Lautsprechergruppen
+      help: Google-Home-Lautsprechergruppen beitreten und mit einem Zuhause verknüpfen; braucht Forecast
     oracle:
       _: Oracle
       help: URL eines Cast-Oracles für Zugangsdaten, wenn Bundle nichts liefert; leer und ohne Forecast stellt das Gerät sie selbst aus
