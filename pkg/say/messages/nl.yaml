@@ -2568,7 +2568,19 @@ system:
     hint: TLS-certificaatcontrole
   title: Systeem
 tessera:
+  bottom:
+    dock: Paginapaneel
+    home: Startpagina
+    'off': Niets
   starting: Tessera wordt gestart
+  turn:
+    cover: Bedekken
+    deck: Stapel
+    fade: Vervagen
+    none: Geen
+    reveal: Onthullen
+    slide: Schuiven
+    zoom: Zoom
 theme:
   custom:
     _: Eigen
