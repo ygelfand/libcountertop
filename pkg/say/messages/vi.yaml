@@ -240,6 +240,9 @@ apps:
     dock:
       _: Ứng dụng trên dock
       help: Mã ứng dụng trên dock, cách nhau bằng dấu phẩy, theo thứ tự ứng dụng
+    hidden:
+      _: Ứng dụng ẩn
+      help: Mã ứng dụng không hiện trong danh sách ứng dụng và trên dock, cách nhau bằng dấu phẩy
     order:
       _: Thứ tự ứng dụng
       help: Mã ứng dụng xếp đầu, cách nhau bằng dấu phẩy, theo thứ tự này; các ứng dụng khác theo sau

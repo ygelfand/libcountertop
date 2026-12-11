@@ -240,6 +240,9 @@ apps:
     dock:
       _: Apps im Dock
       help: Kommagetrennte App-IDs im Dock, in App-Reihenfolge
+    hidden:
+      _: Ausgeblendete Apps
+      help: Kommagetrennte App-IDs, die in der App-Liste und im Dock fehlen
     order:
       _: App-Reihenfolge
       help: Kommagetrennte App-IDs, die zuerst in dieser Reihenfolge stehen; nicht aufgeführte folgen

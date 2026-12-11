@@ -240,6 +240,9 @@ apps:
     dock:
       _: App nel dock
       help: ID delle app nel dock, separati da virgole, nell'ordine delle app
+    hidden:
+      _: App nascoste
+      help: ID delle app escluse dall'elenco delle app e dal dock, separati da virgole
     order:
       _: Ordine app
       help: ID delle app elencate per prime, separati da virgole, in quest'ordine; le altre seguono

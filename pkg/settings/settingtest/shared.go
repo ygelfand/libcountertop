@@ -71,6 +71,7 @@ var Shared = Coverage{
 		"Screen.DockHide":           "screen.drawer.hide",
 		"Apps.Order":                "apps.order",
 		"Apps.Dock":                 "apps.dock",
+		"Apps.Hidden":               "apps.hidden",
 		"Screen.Alert":              "screen.alert",
 		"Screen.Timer":              "screen.timer",
 		"Screen.Keyboard":           "screen.keyboard",

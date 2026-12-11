@@ -93,7 +93,7 @@ func (a *Apps) Actions() []*esphome.Action {
 }
 
 func (a *Apps) OpenNamed(name string) error {
-	list := a.List()
+	list := a.all()
 	at := slices.IndexFunc(list, func(app App) bool {
 		return strings.EqualFold(app.ID, name) || strings.EqualFold(app.Label(), name)
 	})
@@ -118,6 +118,10 @@ func (a *Apps) Add(app App) {
 }
 
 func (a *Apps) List() []App {
+	return slices.DeleteFunc(a.all(), func(app App) bool { return a.Hidden(app.ID) })
+}
+
+func (a *Apps) all() []App {
 	a.mu.Lock()
 	list := slices.Clone(a.list)
 	a.mu.Unlock()
@@ -134,6 +138,10 @@ func ordered(list []App, order []string) []App {
 		}
 	}
 	return append(out, list...)
+}
+
+func (a *Apps) Hidden(id string) bool {
+	return slices.Contains(a.options.Settings.Read().Hidden, id)
 }
 
 func (a *Apps) Docked(id string) bool {

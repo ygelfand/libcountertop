@@ -240,6 +240,9 @@ apps:
     dock:
       _: Apps in the dock
       help: Comma-separated app ids shown in the dock, in app order
+    hidden:
+      _: Hidden apps
+      help: Comma-separated app ids left out of the apps list and the dock
     order:
       _: App order
       help: Comma-separated app ids listed first, in this order; unlisted apps follow

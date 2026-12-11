@@ -240,6 +240,9 @@ apps:
     dock:
       _: Apps in het dock
       help: Door komma's gescheiden app-id's in het dock, in app-volgorde
+    hidden:
+      _: Verborgen apps
+      help: Door komma's gescheiden app-id's die niet in de appslijst en het dock staan
     order:
       _: Volgorde van apps
       help: Door komma's gescheiden app-id's die eerst staan, in deze volgorde; overige apps volgen
