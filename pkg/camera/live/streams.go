@@ -115,10 +115,14 @@ func (c *Camera) streamRows() []Knob {
 		return nil
 	}
 
-	out := []Knob{
+	var out []Knob
+	if c.options.Turn != nil {
+		out = append(out, toggle("keep_open", "mdi:camera-timer", func(k *Knobs) *bool { return &k.KeepOpen }))
+	}
+	out = append(out,
 		toggle("main_on", "mdi:video", func(k *Knobs) *bool { return &k.MainOn }),
 		mainSize,
-	}
+	)
 	out = append(out, c.subRows()...)
 	return append(out,
 		keyframe,

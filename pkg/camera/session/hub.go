@@ -75,6 +75,7 @@ type Hub struct {
 	cur     *Session
 	card    *Session
 	closed  bool
+	keepOff bool
 }
 type Session struct {
 	hub      *Hub
@@ -188,15 +189,47 @@ func (h *Hub) release(s *Session) {
 		h.retire(s, b.Err())
 		return
 	}
-	if s.block == Open && h.options.Keep {
+	if s.block == Open && h.keeping() {
 		return
 	}
+	h.linger(s)
+}
+
+// linger retires s once it has stayed unused for the linger time.
+func (h *Hub) linger(s *Session) {
 	s.idle.Schedule(h.options.Linger, &h.mu, func() {
 		if h.current(s) && s.users == 0 {
 			h.retire(s, nil)
 		}
 	})
 }
+
+// SetKeep turns keeping the camera open without users on or off. It only
+// applies to a hub built with Options.Keep. Turning it off lets an idle
+// camera close after the linger time; a camera still in use closes only
+// after its last user leaves.
+func (h *Hub) SetKeep(on bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.keepOff = !on
+	if h.cur == nil || h.cur.users > 0 {
+		return
+	}
+	if h.keeping() {
+		h.cur.idle.Cancel()
+	} else {
+		h.linger(h.cur)
+	}
+}
+
+// Keeping reports whether the hub keeps the camera open without users.
+func (h *Hub) Keeping() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.keeping()
+}
+
+func (h *Hub) keeping() bool { return h.options.Keep && !h.keepOff }
 
 func (h *Hub) current(s *Session) bool { return s != nil && (h.cur == s || h.card == s) }
 
@@ -343,7 +376,7 @@ func (h *Hub) keep() {
 			h.mu.Unlock()
 			return
 		}
-		if h.cur == nil && h.blocked() == Open {
+		if h.keeping() && h.cur == nil && h.blocked() == Open {
 			s, err := h.acquire()
 			if err != nil {
 				slog.Debug("opening the camera failed", "err", err)

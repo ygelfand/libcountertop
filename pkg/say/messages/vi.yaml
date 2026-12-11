@@ -658,6 +658,9 @@ camera:
     keyframe:
       _: Khoảng khung hình khóa
       help: Số giây giữa các keyframe H.264, từ 1 đến 10; trên API 25 ảnh chụp có thể chờ chừng ấy
+    keep_open:
+      _: Giữ camera luôn mở
+      help: Giữ camera chạy khi không có ai xem để cuộc gọi và ảnh chụp bắt đầu ngay; tắt sẽ cho camera đóng sau 30 giây không dùng
     main_on:
       _: Luồng chính
       help: Cung cấp luồng H.264 chính qua RTSP và ONVIF

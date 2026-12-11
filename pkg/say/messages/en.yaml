@@ -660,6 +660,9 @@ camera:
     keyframe:
       _: Keyframe interval
       help: Seconds between H.264 keyframes, 1 to 10; stills can wait this long on API 25
+    keep_open:
+      _: Keep camera open
+      help: Keeps the camera running when nothing is watching so calls and snapshots start at once; off lets it close after 30 seconds idle
     main_on:
       _: Main stream
       help: Serves the main H.264 stream over RTSP and ONVIF

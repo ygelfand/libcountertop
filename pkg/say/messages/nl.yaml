@@ -658,6 +658,9 @@ camera:
     keyframe:
       _: Keyframe-interval
       help: Seconden tussen H.264-keyframes, 1 tot 10; foto's kunnen op API 25 zo lang wachten
+    keep_open:
+      _: Camera open houden
+      help: Houdt de camera actief als niemand kijkt, zodat gesprekken en snapshots direct starten; uit laat hem sluiten na 30 seconden inactiviteit
     main_on:
       _: Hoofdstream
       help: Biedt de H.264-hoofdstream aan via RTSP en ONVIF

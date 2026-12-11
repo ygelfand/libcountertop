@@ -658,6 +658,9 @@ camera:
     keyframe:
       _: Keyframe-Intervall
       help: Sekunden zwischen H.264-Keyframes, 1 bis 10; Standbilder können unter API 25 so lange warten
+    keep_open:
+      _: Kamera geöffnet lassen
+      help: Lässt die Kamera auch ohne Zuschauer laufen, damit Anrufe und Schnappschüsse sofort starten; aus lässt sie nach 30 Sekunden Leerlauf schließen
     main_on:
       _: Haupt-Stream
       help: Stellt den H.264-Haupt-Stream über RTSP und ONVIF bereit

@@ -378,3 +378,119 @@ func TestBlockedStreamsGetTheirCardAndUnblockingEndsIt(t *testing.T) {
 		t.Error("after unmuting, JoinOrCard opened another card instead of the camera")
 	}
 }
+
+func newKeepHub(t *testing.T) (*Hub, chan *fakeTransport) {
+	t.Helper()
+	opened := make(chan *fakeTransport, 4)
+	h := New(Options{
+		Snapshot: func() Snapshot {
+			return Snapshot{
+				Config: camerafeed.Config{Width: 640, Height: 480, SubWidth: 320},
+				Key:    "one",
+			}
+		},
+		Open: func(camerafeed.Config) (Transport, error) {
+			f := fakeStream()
+			opened <- f
+			return f, nil
+		},
+		Linger: time.Millisecond,
+		Poll:   5 * time.Millisecond,
+		Keep:   true,
+	})
+	t.Cleanup(h.Close)
+	return h, opened
+}
+
+func firstOpen(t *testing.T, opened chan *fakeTransport) *fakeTransport {
+	t.Helper()
+	select {
+	case f := <-opened:
+		return f
+	case <-time.After(time.Second):
+		t.Fatal("the camera was not opened")
+	}
+	return nil
+}
+
+func closesWithin(t *testing.T, f *fakeTransport, d time.Duration, why string) {
+	t.Helper()
+	select {
+	case <-f.closed:
+	case <-time.After(d):
+		t.Fatal(why)
+	}
+}
+
+func TestKeepOffLetsAnIdleCameraClose(t *testing.T) {
+	h, opened := newKeepHub(t)
+	h.Start()
+	f := firstOpen(t, opened)
+	h.SetKeep(false)
+	closesWithin(t, f, time.Second, "the idle camera did not close after keep was turned off")
+	select {
+	case <-opened:
+		t.Fatal("the camera was reopened with keep off")
+	case <-time.After(50 * time.Millisecond):
+	}
+	if h.Keeping() {
+		t.Error("Keeping() is true after SetKeep(false)")
+	}
+}
+
+func TestKeepBackOnReopensTheCamera(t *testing.T) {
+	h, opened := newKeepHub(t)
+	h.Start()
+	f := firstOpen(t, opened)
+	h.SetKeep(false)
+	closesWithin(t, f, time.Second, "the idle camera did not close after keep was turned off")
+	h.SetKeep(true)
+	firstOpen(t, opened)
+	if !h.Keeping() {
+		t.Error("Keeping() is false after SetKeep(true)")
+	}
+}
+
+func TestKeepOffStillOpensForAUser(t *testing.T) {
+	h, opened := newKeepHub(t)
+	h.SetKeep(false)
+	h.Start()
+	select {
+	case <-opened:
+		t.Fatal("the camera was opened without a user while keep is off")
+	case <-time.After(50 * time.Millisecond):
+	}
+	s, frames, err := h.Join(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := firstOpen(t, opened)
+	h.Leave(s, frames)
+	closesWithin(t, f, time.Second, "the camera did not close after its last user left")
+}
+
+func TestKeepOffWaitsForTheLastUser(t *testing.T) {
+	h, opened := newKeepHub(t)
+	h.Start()
+	f := firstOpen(t, opened)
+	s, frames, err := h.Join(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.SetKeep(false)
+	select {
+	case <-f.closed:
+		t.Fatal("turning keep off cut a camera that was still in use")
+	case <-time.After(50 * time.Millisecond):
+	}
+	h.Leave(s, frames)
+	closesWithin(t, f, time.Second, "the camera did not close after its last user left")
+}
+
+func TestSetKeepIsIgnoredWithoutKeep(t *testing.T) {
+	h, _, _ := newFakeHub(t, time.Millisecond)
+	h.SetKeep(true)
+	if h.Keeping() {
+		t.Error("a hub built without Keep reports Keeping() after SetKeep(true)")
+	}
+}
