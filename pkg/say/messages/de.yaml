@@ -957,6 +957,13 @@ display:
   theme: Design
   timer: Timerstil
   title: Display
+dock:
+  group:
+    dock: Ladestation
+  setting:
+    flash:
+      _: Nachtlicht bei Alarmen blinken
+      help: Das Nachtlicht der Ladestation blinkt, während ein Wecker oder Timer klingelt
 doorbell:
   add: Türklingel hinzufügen
   added: Hinzugefügt

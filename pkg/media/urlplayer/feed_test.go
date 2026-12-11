@@ -488,7 +488,9 @@ func TestOnlyContainersAPageAppendsAreFed(t *testing.T) {
 
 func mp4Box(kind string, body ...[]byte) []byte {
 	b := bytes.Join(body, nil)
-	return append(binary.BigEndian.AppendUint32(nil, uint32(8+len(b))), append([]byte(kind), b...)...)
+	return append(
+		binary.BigEndian.AppendUint32(nil, uint32(8+len(b))),
+		append([]byte(kind), b...)...)
 }
 
 func mvhdBox(scale, duration uint32) []byte {

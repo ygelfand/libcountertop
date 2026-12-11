@@ -957,6 +957,13 @@ display:
   theme: Thema
   timer: Timerstijl
   title: Scherm
+dock:
+  group:
+    dock: Oplaadstation
+  setting:
+    flash:
+      _: Nachtlampje knippert bij wekkers
+      help: Het nachtlampje van het oplaadstation knippert terwijl een wekker of timer afgaat
 doorbell:
   add: Deurbel toevoegen
   added: Toegevoegd

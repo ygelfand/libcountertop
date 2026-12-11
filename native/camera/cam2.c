@@ -37,6 +37,7 @@ struct cam2 {
 	ACameraCaptureSession_captureCallbacks results;
 	pthread_mutex_t mu;
 	int closing;
+	int resting;
 	int contrast, brightness;
 	int32_t vendor[2];
 	float base[3][CURVE];
@@ -164,6 +165,7 @@ static void tonemap(cam2 *c) {
 }
 
 static int repeat(cam2 *c) {
+	if (c->resting) return 0;
 	camera_status_t st = ACameraCaptureSession_setRepeatingRequest(c->session, &c->results, 1, &c->req, NULL);
 	if (st != ACAMERA_OK) {
 		logw("camera2: repeating request: %d", st);
@@ -271,6 +273,25 @@ int cam2_apply(cam2 *c, const char *all) {
 	int r = repeat(c);
 	pthread_mutex_unlock(&c->mu);
 	return r;
+}
+
+int cam2_rest(cam2 *c, int resting) {
+	pthread_mutex_lock(&c->mu);
+	int changed = c->resting != resting;
+	if (changed && !resting) {
+		c->resting = 0;
+		camera_status_t st = ACameraDevice_createCaptureSession(c->dev, c->container, &session_cb, &c->session);
+		if (st != ACAMERA_OK) logw("camera2: session: %d", st);
+		else repeat(c);
+	} else if (changed) {
+		c->resting = 1;
+		camera_status_t st = ACameraCaptureSession_stopRepeating(c->session);
+		if (st != ACAMERA_OK) logw("camera2: stop repeating: %d", st);
+		ACameraCaptureSession_close(c->session);
+		c->session = NULL;
+	}
+	pthread_mutex_unlock(&c->mu);
+	return changed;
 }
 
 void cam2_close(cam2 *c) {

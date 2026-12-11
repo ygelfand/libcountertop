@@ -963,6 +963,13 @@ display:
   theme: Theme
   timer: Timer style
   title: Display
+dock:
+  group:
+    dock: Charging base
+  setting:
+    flash:
+      _: Flash night light for alarms
+      help: The charging base's night light flashes while an alarm or timer rings
 doorbell:
   add: Add doorbell
   added: Added

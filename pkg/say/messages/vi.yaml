@@ -957,6 +957,13 @@ display:
   theme: Giao diện
   timer: Kiểu hẹn giờ
   title: Màn hình
+dock:
+  group:
+    dock: Đế sạc
+  setting:
+    flash:
+      _: Nháy đèn ngủ khi báo thức
+      help: Đèn ngủ của đế sạc nhấp nháy khi báo thức hoặc hẹn giờ đổ chuông
 doorbell:
   add: Thêm chuông cửa
   added: Đã thêm

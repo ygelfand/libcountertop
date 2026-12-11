@@ -957,6 +957,13 @@ display:
   theme: Tema
   timer: Stile timer
   title: Schermo
+dock:
+  group:
+    dock: Base di ricarica
+  setting:
+    flash:
+      _: Luce notturna lampeggiante per le sveglie
+      help: La luce notturna della base di ricarica lampeggia mentre suona una sveglia o un timer
 doorbell:
   add: Aggiungi campanello
   added: Aggiunto
