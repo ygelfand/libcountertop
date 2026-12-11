@@ -1,8 +1,6 @@
 package cast
 
 import (
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -108,14 +106,6 @@ func (e Eureka) SignedText(nonce string) string {
 }
 
 // The Google Home app rejects a nonce that is not 16 characters.
-func NewNonce() (string, error) {
-	b := make([]byte, 12)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(b), nil
-}
-
 type OptIn struct {
 	Crash    bool `json:"crash"`
 	Opencast bool `json:"opencast"`

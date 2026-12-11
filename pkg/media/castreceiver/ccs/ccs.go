@@ -27,6 +27,8 @@ const (
 	cloudApp    = "38579375"
 	claimTmpl   = `{"aud":"https://www.googleapis.com/oauth2/v3/token","groups.claims.jwt.cast.google.com":"1234:dogfood","scope":"https://www.google.com/accounts/OAuthLogin","iss":"${CAST-APP-DEVICE-ID}@cast-devices.gserviceaccount.com"}`
 	statusURL   = "https://clients3.google.com/cast/cloudcast/report_device_status?rt=b"
+	jwtLife     = time.Hour
+	jwtWindow   = 30 * time.Minute
 	reregister  = 360 * time.Minute
 	retry       = 30 * time.Second
 )
@@ -151,16 +153,17 @@ func (m *Manager) post(ctx context.Context, url string, body []byte) ([]byte, er
 	if len(chain) == 0 {
 		return nil, fmt.Errorf("empty forecast chain")
 	}
-	now := time.Now().Unix()
+	issued := time.Now().Truncate(jwtWindow)
+	expires := issued.Add(jwtLife)
 	payload, err := withTimes(
 		cast.RenderClaims(claimTmpl, "chromecast", dev.CloudID(), ""),
-		now,
-		now+3600,
+		issued.Unix(),
+		expires.Unix(),
 	)
 	if err != nil {
 		return nil, err
 	}
-	jwt, err := cast.CastJWT(ctx, payload, f.SignInput)
+	jwt, err := cast.CastJWT(ctx, payload, f.Signer(time.Until(expires)))
 	if err != nil {
 		return nil, fmt.Errorf("jwt: %w", err)
 	}

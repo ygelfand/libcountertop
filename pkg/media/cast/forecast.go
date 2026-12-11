@@ -6,6 +6,7 @@ import (
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
@@ -158,6 +159,7 @@ type Forecast struct {
 	URL      string
 	Identity string
 	Client   *http.Client
+	Cache    *SignCache
 }
 
 func (f Forecast) Sign(
@@ -203,12 +205,19 @@ func (f Forecast) Sign(
 func (f Forecast) at(path string) string { return strings.TrimRight(f.URL, "/") + path }
 
 func (f Forecast) SignInput(ctx context.Context, input string) (string, error) {
-	return f.sign(ctx, map[string]string{"input": input})
+	return f.sign(ctx, map[string]string{"input": input}, 0)
+}
+
+// Signer signs inputs through the cache, keeping each signature for keep.
+func (f Forecast) Signer(keep time.Duration) Signer {
+	return func(ctx context.Context, input string) (string, error) {
+		return f.sign(ctx, map[string]string{"input": input}, keep)
+	}
 }
 
 // Stock devices sign the app-device id with the device key, RSA PKCS#1 v1.5 over SHA-1.
 func (f Forecast) AppDevice(ctx context.Context, chain [][]byte, id string) (AppDevice, error) {
-	sig, err := f.signed(ctx, SHA1, id)
+	sig, err := f.signed(ctx, SHA1, id, Forever)
 	if err != nil {
 		return AppDevice{}, err
 	}
@@ -216,16 +225,13 @@ func (f Forecast) AppDevice(ctx context.Context, chain [][]byte, id string) (App
 }
 
 func (f Forecast) EurekaSign(ctx context.Context, chain [][]byte, e Eureka) (*Sign, error) {
-	nonce, err := NewNonce()
-	if err != nil {
-		return nil, err
-	}
+	nonce := eurekaNonce(chain[0])
 	text := e.SignedText(nonce)
-	sha1, err := f.signed(ctx, SHA1, text)
+	sha1, err := f.signed(ctx, SHA1, text, Forever)
 	if err != nil {
 		return nil, err
 	}
-	sha256, err := f.signed(ctx, SHA256, text)
+	sha256, err := f.signed(ctx, SHA256, text, Forever)
 	if err != nil {
 		return nil, err
 	}
@@ -242,8 +248,18 @@ func (f Forecast) EurekaSign(ctx context.Context, chain [][]byte, e Eureka) (*Si
 	}, nil
 }
 
-func (f Forecast) signed(ctx context.Context, h Hash, input string) (string, error) {
-	sig, err := f.sign(ctx, map[string]string{"input": input, "hash": h.String()})
+func eurekaNonce(device []byte) string {
+	sum := sha256.Sum256(device)
+	return base64.StdEncoding.EncodeToString(sum[:12])
+}
+
+func (f Forecast) signed(
+	ctx context.Context,
+	h Hash,
+	input string,
+	keep time.Duration,
+) (string, error) {
+	sig, err := f.sign(ctx, map[string]string{"input": input, "hash": h.String()}, keep)
 	if err != nil {
 		return "", err
 	}
@@ -283,6 +299,7 @@ func (k forecastKey) Sign(_ io.Reader, digest []byte, opts crypto.SignerOpts) ([
 	sig, err := k.f.sign(
 		ctx,
 		map[string]string{"digest": hex.EncodeToString(digest), "hash": h.String()},
+		0,
 	)
 	if err != nil {
 		return nil, err
@@ -394,10 +411,30 @@ func (f Forecast) get(ctx context.Context, path string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(resp.Body, forecastMost))
 }
 
-func (f Forecast) sign(ctx context.Context, ask map[string]string) (string, error) {
+func (f Forecast) sign(
+	ctx context.Context,
+	ask map[string]string,
+	keep time.Duration,
+) (string, error) {
 	if f.Identity != "" {
 		ask["identity"] = f.Identity
 	}
+	if keep == 0 || f.Cache == nil {
+		return f.fetchSignature(ctx, ask)
+	}
+	key := signKey(f.URL, ask)
+	if sig, ok := f.Cache.get(key, time.Now()); ok {
+		return sig, nil
+	}
+	sig, err := f.fetchSignature(ctx, ask)
+	if err != nil {
+		return "", err
+	}
+	f.Cache.put(key, sig, time.Now(), keep)
+	return sig, nil
+}
+
+func (f Forecast) fetchSignature(ctx context.Context, ask map[string]string) (string, error) {
 	reqBody, err := json.Marshal(ask)
 	if err != nil {
 		return "", err

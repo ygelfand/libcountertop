@@ -72,9 +72,10 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 	server := opts.Server
 	server.Oracle = func() string { return r.settings.Read().Oracle }
 	server.Bundle = func() string { return r.settings.Read().Bundle }
+	signatures := cast.NewSignCache(store(server.AppDir)("forecast"))
 	server.Forecast = func() cast.Forecast {
 		c := r.settings.Read()
-		return cast.Forecast{URL: c.Forecast, Identity: c.ForecastID}
+		return cast.Forecast{URL: c.Forecast, Identity: c.ForecastID, Cache: signatures}
 	}
 	server.Multizone = func() bool { return r.settings.Read().Multizone }
 	server.Credentials = r.credentials
