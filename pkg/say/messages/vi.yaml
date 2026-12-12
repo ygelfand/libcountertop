@@ -2570,7 +2570,19 @@ system:
     hint: Xác thực chứng chỉ TLS
   title: Hệ thống
 tessera:
+  bottom:
+    dock: Bảng trang
+    home: Trang chủ
+    'off': Không gì
   starting: Tessera đang khởi động
+  turn:
+    cover: Che
+    deck: Bộ bài
+    fade: Mờ dần
+    none: Không
+    reveal: Mở ra
+    slide: Trượt
+    zoom: Thu phóng
 theme:
   custom:
     _: Tùy chỉnh

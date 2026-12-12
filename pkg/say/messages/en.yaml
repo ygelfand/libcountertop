@@ -2583,7 +2583,19 @@ system:
     hint: TLS certificate validation
   title: System
 tessera:
+  bottom:
+    dock: Page panel
+    home: Home page
+    'off': Nothing
   starting: Tessera is starting
+  turn:
+    cover: Cover
+    deck: Deck
+    fade: Fade
+    none: None
+    reveal: Reveal
+    slide: Slide
+    zoom: Zoom
 theme:
   custom:
     _: Custom

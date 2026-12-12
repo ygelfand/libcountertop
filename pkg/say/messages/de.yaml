@@ -2568,7 +2568,19 @@ system:
     hint: TLS-Zertifikatsprüfung
   title: System
 tessera:
+  bottom:
+    dock: Seitenleiste
+    home: Startseite
+    'off': Nichts
   starting: Tessera wird gestartet
+  turn:
+    cover: Überdecken
+    deck: Stapel
+    fade: Überblenden
+    none: Keiner
+    reveal: Aufdecken
+    slide: Schieben
+    zoom: Zoom
 theme:
   custom:
     _: Eigenes

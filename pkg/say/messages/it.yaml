@@ -2570,7 +2570,19 @@ system:
     hint: Convalida certificati TLS
   title: Sistema
 tessera:
+  bottom:
+    dock: Pannello pagine
+    home: Pagina home
+    'off': Niente
   starting: Avvio di Tessera in corso
+  turn:
+    cover: Copertura
+    deck: Mazzo
+    fade: Dissolvenza
+    none: Nessuna
+    reveal: Rivela
+    slide: Scorrimento
+    zoom: Zoom
 theme:
   custom:
     _: Personalizzato
