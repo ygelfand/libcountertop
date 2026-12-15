@@ -18,6 +18,7 @@ type Knobs struct {
 	RateAuto                                         bool
 	Rate                                             int
 	MainOn, SubOn                                    bool
+	KeepOpen                                         bool
 	MainSize                                         string
 	SubWidth, Keyframe                               int
 	Quality                                          string
@@ -69,6 +70,7 @@ func (c *Camera) Defaults() Knobs {
 		RateAuto:     true,
 		Rate:         FPS,
 		MainOn:       true,
+		KeepOpen:     true,
 		SubOn:        c.options.Streams.SubDefault > 0,
 		MainSize:     c.options.Streams.MainDefault,
 		Keyframe:     Keyframe,

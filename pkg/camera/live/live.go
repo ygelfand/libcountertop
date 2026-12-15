@@ -137,6 +137,7 @@ func (c *Camera) snapshot() session.Snapshot {
 }
 
 func (c *Camera) Start(context.Context) error {
+	c.hub.SetKeep(c.Saved().KeepOpen)
 	c.hub.Start()
 	return nil
 }
@@ -184,6 +185,9 @@ func (c *Camera) Set(name, value string) error {
 		return err
 	}
 	c.Apply()
+	if name == "keep_open" {
+		c.hub.SetKeep(c.Saved().KeepOpen)
+	}
 	if name == "main_on" || name == "sub_on" {
 		c.StreamsChanged.Emit(c.Served())
 	}
@@ -195,6 +199,7 @@ func (c *Camera) Reset() error {
 		return err
 	}
 	c.Apply()
+	c.hub.SetKeep(c.Saved().KeepOpen)
 	c.Controls().Publish()
 	c.StreamsChanged.Emit(c.Served())
 	return nil
