@@ -34,6 +34,9 @@ type Player struct {
 
 	playing track
 	group   string
+	// stopped hides a track the person stopped on the screen until the group plays again,
+	// because Music Assistant keeps the paused track's metadata after a stop.
+	stopped bool
 	shuffle bool
 	repeat  nowplaying.Repeat
 
@@ -107,7 +110,13 @@ func (p *Player) Settings() *Controls { return p.knobs }
 
 func (p *Player) Play()  { p.tell("play") }
 func (p *Player) Pause() { p.tell("pause") }
-func (p *Player) Stop()  { p.tell("stop", "pause") }
+func (p *Player) Stop() {
+	p.mu.Lock()
+	p.stopped = true
+	p.mu.Unlock()
+	p.changed()
+	p.tell("stop", "pause")
+}
 
 func (p *Player) Next()     { p.tell("next") }
 func (p *Player) Previous() { p.tell("previous") }
@@ -150,6 +159,9 @@ func (p *Player) tell(want ...string) {
 func (p *Player) Playing() (playing, paused bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.stopped {
+		return false, false
+	}
 	paused = p.group == "paused" || p.group == "stopped" && p.playing.Title != ""
 	return p.state.Get() == statePlaying && !paused, paused
 }
@@ -174,7 +186,7 @@ func (p *Player) Now() nowplaying.Now {
 		Length:  p.length,
 		Shuffle: p.shuffle,
 		Repeat:  p.repeat,
-		Can:     nowplaying.CanPause | nowplaying.CanNext | nowplaying.CanPrevious,
+		Can:     nowplaying.CanPause | nowplaying.CanStop | nowplaying.CanNext | nowplaying.CanPrevious,
 	}
 	joined := p.joined
 	p.mu.Unlock()
@@ -250,6 +262,9 @@ func (p *Player) setState(state string) {
 func (p *Player) grouped(state string) {
 	p.mu.Lock()
 	p.group = state
+	if state == "playing" {
+		p.stopped = false
+	}
 	p.mu.Unlock()
 	p.changed()
 }
