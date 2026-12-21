@@ -3,7 +3,10 @@ package satellite
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	esphome "github.com/ygelfand/go-esphome-device"
 	"google.golang.org/protobuf/proto"
@@ -193,9 +196,24 @@ func (s *Satellite) Stop() bool {
 	return false
 }
 
+// Home Assistant waits five seconds for the selection it asks for next.
+var loadGrace = 2 * time.Second
+
 // Home Assistant takes the echoed list as authoritative and reverts a slot missing from it.
+// A model that is not on disk yet can be downloaded through Home Assistant, and the answer to
+// that arrives on the connection that delivered the selection. A load that outlasts the grace
+// therefore finishes behind the handler, so the connection can read again.
 func (s *Satellite) OnWakeWord(load func(ids []string) []string, selected func()) {
-	s.vs.OnSetActiveWakeWords = func(ids []string) {
+	var (
+		applying sync.Mutex
+		latest   atomic.Uint64
+	)
+	apply := func(turn uint64, ids []string) {
+		applying.Lock()
+		defer applying.Unlock()
+		if turn != latest.Load() {
+			return
+		}
 		accepted := load(ids)
 		s.SetSlots(accepted)
 
@@ -213,6 +231,22 @@ func (s *Satellite) OnWakeWord(load func(ids []string) []string, selected func()
 		}
 		if selected != nil {
 			selected()
+		}
+	}
+	s.vs.OnSetActiveWakeWords = func(ids []string) {
+		ids = slices.Clone(ids)
+		turn := latest.Add(1)
+		done := make(chan struct{})
+		safe.Go("wake word selection", func() {
+			defer close(done)
+			apply(turn, ids)
+		})
+		grace := time.NewTimer(loadGrace)
+		defer grace.Stop()
+		select {
+		case <-done:
+		case <-grace.C:
+			slog.Info("wake words still loading, answering Home Assistant meanwhile", "asked", ids)
 		}
 	}
 }

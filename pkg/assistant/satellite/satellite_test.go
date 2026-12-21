@@ -3,6 +3,7 @@ package satellite
 import (
 	"slices"
 	"testing"
+	"time"
 
 	esphome "github.com/ygelfand/go-esphome-device"
 
@@ -183,5 +184,81 @@ func TestASelectionIsSavedSlotBySlot(t *testing.T) {
 	}
 	if !told {
 		t.Error("the selection callback did not run")
+	}
+}
+
+func TestASlowLoadDoesNotHoldTheConnection(t *testing.T) {
+	was := loadGrace
+	loadGrace = 10 * time.Millisecond
+	t.Cleanup(func() { loadGrace = was })
+
+	s, vs, _, _, _, _ := fixture("A", "")
+	release, told := make(chan struct{}), make(chan struct{})
+	s.OnWakeWord(func(ids []string) []string {
+		<-release
+		return []string{"B", ""}
+	}, func() { close(told) })
+
+	returned := make(chan struct{})
+	go func() {
+		vs.OnSetActiveWakeWords([]string{"B"})
+		close(returned)
+	}()
+	select {
+	case <-returned:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the handler waited for a load that had not finished")
+	}
+	if !slices.Equal(s.Slots(), []string{"A", ""}) {
+		t.Errorf("slots changed to %v before the load finished", s.Slots())
+	}
+
+	close(release)
+	select {
+	case <-told:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the load never finished behind the handler")
+	}
+	if !slices.Equal(s.Slots(), []string{"B", ""}) {
+		t.Errorf("slots %v after the load", s.Slots())
+	}
+}
+
+func TestOnlyTheNewestWaitingSelectionLoads(t *testing.T) {
+	was := loadGrace
+	loadGrace = 10 * time.Millisecond
+	t.Cleanup(func() { loadGrace = was })
+
+	s, vs, _, _, _, _ := fixture("A", "")
+	release, loaded := make(chan struct{}), make(chan []string, 3)
+	started := make(chan struct{}, 3)
+	s.OnWakeWord(func(ids []string) []string {
+		started <- struct{}{}
+		<-release
+		loaded <- ids
+		return []string{ids[0], ""}
+	}, nil)
+
+	vs.OnSetActiveWakeWords([]string{"B"})
+	<-started
+	vs.OnSetActiveWakeWords([]string{"C"})
+	vs.OnSetActiveWakeWords([]string{"D"})
+	close(release)
+
+	deadline := time.After(2 * time.Second)
+	for !slices.Equal(s.Slots(), []string{"D", ""}) {
+		select {
+		case <-deadline:
+			t.Fatalf("slots %v, want the newest selection", s.Slots())
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	close(loaded)
+	var seen []string
+	for ids := range loaded {
+		seen = append(seen, ids[0])
+	}
+	if slices.Contains(seen, "C") {
+		t.Errorf("loaded %v, the superseded selection should have been skipped", seen)
 	}
 }
