@@ -60,6 +60,7 @@ func Pick[T any, V Labeled](s Setting[T], values []V, field func(*T) *V) Setting
 
 func Words[T any](s Setting[T], most int, field func(*T) *string) Setting[T] {
 	s.Kind = Text
+	s.MaxLen = most
 	s.Read = func(c *T) string { return *field(c) }
 	s.Write = func(c *T, v string) error {
 		r := []rune(strings.TrimSpace(v))

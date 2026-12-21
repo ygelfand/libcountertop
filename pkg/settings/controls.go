@@ -125,12 +125,18 @@ func (c *Controls[T]) entity(s Setting[T], at *T) esphome.Entity {
 		return e
 
 	case Text, Secret, Credential:
+		// Advertise the setting's own limit, so Home Assistant does not clip
+		// a longer value before it reaches the device.
+		limit := uint32(s.MaxLen)
+		if limit == 0 {
+			limit = uint32(textMost)
+		}
 		e := &esphome.Text{
 			Base: esphome.Base{
 				ObjectID: id, DeviceID: device, Name: name, Icon: icon,
 				Category: esphome.CategoryConfig,
 			},
-			MaxLength: textMost,
+			MaxLength: limit,
 		}
 		if s.Kind == Secret || s.Kind == Credential {
 			e.Mode = api.TextMode_TEXT_MODE_PASSWORD

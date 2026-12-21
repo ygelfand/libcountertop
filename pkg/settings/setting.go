@@ -109,6 +109,7 @@ type Setting[T any] struct {
 	Unit     string
 	OneX     int
 	Scale    Scale
+	MaxLen   int // text length cap in characters; zero means textMost
 
 	Enables bool
 
