@@ -12,6 +12,7 @@ const (
 	Group       setting.Group = "Photos"
 	ImmichGroup setting.Group = "Immich"
 	GoogleGroup setting.Group = "Google"
+	SMBGroup    setting.Group = "SMB"
 )
 
 const (
@@ -32,7 +33,74 @@ func NewTable() *Table {
 		func(c *schema.Photos) *string { return &c.Immich.Key },
 	)
 	key.Kind = setting.Secret
+
+	password := setting.Words(
+		Setting{Name: "smb.password", Group: SMBGroup, Icon: "mdi:key"},
+		textMost,
+		func(c *schema.Photos) *string { return &c.SMB.Password },
+	)
+	password.Kind = setting.Secret
+	// Credentials are not ordinary words: preserve leading/trailing spaces.
+	password.Write = func(c *schema.Photos, v string) error {
+		if len(v) > textMost {
+			return fmt.Errorf("SMB password is too long")
+		}
+		c.SMB.Password = v
+		return nil
+	}
+
 	rows := []Setting{
+		setting.Words(
+			Setting{Name: "smb.server", Group: SMBGroup, Icon: "mdi:server"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Server },
+		),
+
+		setting.Words(
+			Setting{Name: "smb.port", Group: SMBGroup, Icon: "mdi:ethernet"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Port },
+		),
+
+		setting.Words(
+			Setting{Name: "smb.share", Group: SMBGroup, Icon: "mdi:folder-network"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Share },
+		),
+
+		setting.Words(
+			Setting{Name: "smb.directory", Group: SMBGroup, Icon: "mdi:folder"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Directory },
+		),
+
+		setting.Words(
+			Setting{Name: "smb.domain", Group: SMBGroup, Icon: "mdi:domain"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Domain },
+		),
+
+		setting.Words(
+			Setting{Name: "smb.username", Group: SMBGroup, Icon: "mdi:account"},
+			textMost,
+			func(c *schema.Photos) *string { return &c.SMB.Username },
+		),
+
+		password,
+		setting.Flag(
+			Setting{Name: "smb.recursive", Group: SMBGroup, Icon: "mdi:folder-multiple"},
+			func(c *schema.Photos) *bool { return &c.SMB.Recursive },
+		),
+		setting.Flag(
+			Setting{Name: "smb.shuffle", Group: SMBGroup, Icon: "mdi:shuffle"},
+			func(c *schema.Photos) *bool { return &c.SMB.Shuffle },
+		),
+
+		setting.Flag(
+			Setting{Name: "smb.enabled", Group: SMBGroup, Icon: "mdi:image-multiple"},
+			func(c *schema.Photos) *bool { return &c.SMB.Enabled },
+		),
+
 		setting.Pick(
 			Setting{Name: "app.every", Group: Group, Icon: "mdi:image-sync"},
 			schema.PhotoAppSpans(),
@@ -106,6 +174,6 @@ func NewTable() *Table {
 			}, func(c *schema.Photos) *int { return &album(c).Weight }),
 		)
 	}
-	return setting.NewTable("photos", []setting.Group{Group, ImmichGroup, GoogleGroup}, rows,
+	return setting.NewTable("photos", []setting.Group{Group, ImmichGroup, GoogleGroup, SMBGroup}, rows,
 		setting.Messages{Text: say.T, Missing: say.Missing})
 }

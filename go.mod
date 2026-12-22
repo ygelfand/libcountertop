@@ -25,6 +25,7 @@ require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/gravity-zero/ac3go v0.0.0-20261007223721-c900a36ba623
 	github.com/hajimehoshi/go-mp3 v0.3.4
+	github.com/hirochachacha/go-smb2 v1.1.0
 	github.com/huatuo-ai/go-pcap v0.0.0-20261024150547-bf02efa66c5d
 	github.com/insomniacslk/dhcp v0.0.0-20260901064844-234b97448fae
 	github.com/jfreymuth/vorbis v1.0.2
@@ -87,6 +88,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/flynn/noise v1.1.0 // indirect
 	github.com/gen2brain/demux v0.1.2 // indirect
+	github.com/geoffgarside/ber v1.1.0 // indirect
 	github.com/go-pdf/fpdf v0.9.0 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.4+incompatible // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect

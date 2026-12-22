@@ -2230,6 +2230,17 @@ photofit:
 photos:
   app: Photos
   entity:
+    smb:
+      enabled: SMB photos
+      server: SMB server
+      port: SMB port
+      share: SMB share
+      directory: SMB directory
+      domain: SMB domain
+      username: SMB username
+      password: SMB password
+      recursive: SMB include subdirectories
+      shuffle: SMB shuffle
     app:
       every: Photos app next photo every
       fit: Photos app fit
@@ -2261,6 +2272,7 @@ photos:
     status: Photos {{.Source}} status
   google: Google Photos
   group:
+    smb: SMB
     google: Google Photos
     immich: Immich
     photos: Photos
@@ -2270,6 +2282,37 @@ photos:
     fullsize: Full size
     preview: Preview
   setting:
+    smb:
+      enabled:
+        _: Enable
+        help: Uses an SMB share as a photo source
+      server:
+        _: Server
+        help: Hostname or IP address of the SMB server
+      port:
+        _: Port
+        help: SMB TCP port; defaults to 445
+      share:
+        _: Share
+        help: Name of the SMB share
+      directory:
+        _: Directory
+        help: Directory within the SMB share
+      domain:
+        _: Domain
+        help: NTLM authentication domain or workgroup
+      username:
+        _: Username
+        help: SMB account used to read photos
+      password:
+        _: Password
+        help: Password of the SMB account
+      recursive:
+        _: Include subdirectories
+        help: Reads photos from subdirectories
+      shuffle:
+        _: Shuffle
+        help: Randomizes the order of photos
     app:
       every:
         _: Photos app next photo every
@@ -2344,6 +2387,7 @@ photos:
         _: Tags
         example: kitchen, favorites
         help: Comma-separated Immich tag names to draw from; empty means any tag
+  smb: SMB
   sources: Sources
   status:
     _: Status

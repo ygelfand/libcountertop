@@ -6,6 +6,7 @@ import (
 )
 
 type Photos struct {
+	SMB       SMB             `json:"smb"`
 	AppEvery  Delay           `json:"app_every"`
 	AppFit    PhotoFit        `json:"app_fit"`
 	AppChange PhotoTransition `json:"app_transition"`
@@ -43,6 +44,11 @@ type Immich struct {
 
 func DefaultPhotos() Photos {
 	p := Photos{
+		SMB: SMB{
+			Port:      "445",
+			Recursive: true,
+			Shuffle:   true,
+		},
 		AppEvery:  Delay15s,
 		AppFit:    FitKenBurns,
 		AppChange: TransitionFade,
@@ -111,4 +117,17 @@ func MigratePhotos(data []byte, photos *Photos) error {
 		}
 	}
 	return nil
+}
+
+type SMB struct {
+	Enabled   bool   `json:"enabled"`
+	Server    string `json:"server"`
+	Port      string `json:"port"`
+	Share     string `json:"share"`
+	Directory string `json:"directory"`
+	Domain    string `json:"domain"`
+	Username  string `json:"username"`
+	Password  string `json:"password"`
+	Recursive bool   `json:"recursive"`
+	Shuffle   bool   `json:"shuffle"`
 }

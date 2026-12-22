@@ -2224,6 +2224,17 @@ photofit:
 photos:
   app: Foto
   entity:
+    smb:
+      enabled: "SMB Abilita"
+      server: "SMB Server"
+      port: "SMB Porta"
+      share: "SMB Condivisione"
+      directory: "SMB Cartella"
+      domain: "SMB Dominio"
+      username: "SMB Nome utente"
+      password: "SMB Password"
+      recursive: "SMB Includi sottocartelle"
+      shuffle: "SMB Ordine casuale"
     app:
       every: App Foto, foto successiva ogni
       fit: Adattamento app Foto
@@ -2255,6 +2266,7 @@ photos:
     status: Stato foto {{.Source}}
   google: Google Photos
   group:
+    smb: SMB
     google: Google Photos
     immich: Immich
     photos: Foto
@@ -2264,6 +2276,37 @@ photos:
     fullsize: Dimensione originale
     preview: Anteprima
   setting:
+    smb:
+      enabled:
+        _: "Abilita"
+        help: "Usa una condivisione SMB come sorgente di foto"
+      server:
+        _: "Server"
+        help: "Nome host o indirizzo IP del server SMB"
+      port:
+        _: "Porta"
+        help: "Porta TCP SMB, predefinita 445"
+      share:
+        _: "Condivisione"
+        help: "Nome della condivisione SMB"
+      directory:
+        _: "Cartella"
+        help: "Cartella nella condivisione SMB"
+      domain:
+        _: "Dominio"
+        help: "Dominio NTLM o gruppo di lavoro"
+      username:
+        _: "Nome utente"
+        help: "Account SMB per leggere le foto"
+      password:
+        _: "Password"
+        help: "Password dell'account SMB"
+      recursive:
+        _: "Includi sottocartelle"
+        help: "Legge anche le foto nelle sottocartelle"
+      shuffle:
+        _: "Ordine casuale"
+        help: "Mostra le foto in ordine casuale"
     app:
       every:
         _: App Foto, foto successiva ogni
@@ -2332,6 +2375,7 @@ photos:
         _: Tag
         example: cucina, preferiti
         help: Nomi dei tag Immich da cui attingere, separati da virgole; vuoto significa qualsiasi tag
+  smb: SMB
   sources: Sorgenti
   status:
     _: Stato

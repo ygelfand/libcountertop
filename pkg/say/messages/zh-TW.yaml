@@ -2230,6 +2230,17 @@ photofit:
 photos:
   app: 相片
   entity:
+    smb:
+      enabled: SMB 相片
+      server: SMB 伺服器
+      port: SMB 連接埠
+      share: SMB 共用資料夾
+      directory: SMB 目錄
+      domain: SMB 網域
+      username: SMB 使用者名稱
+      password: SMB 密碼
+      recursive: SMB 包含子目錄
+      shuffle: SMB 隨機播放
     app:
       every: 相片應用程式切換下一張相片間隔
       fit: 相片應用程式縮放方式
@@ -2261,6 +2272,7 @@ photos:
     status: 相片 {{.Source}} 狀態
   google: Google 相片
   group:
+    smb: SMB
     google: Google 相片
     immich: Immich
     photos: 相片
@@ -2270,6 +2282,37 @@ photos:
     fullsize: 原始大小
     preview: 預覽
   setting:
+    smb:
+      enabled:
+        _: SMB 相片
+        help: 使用 SMB 共用資料夾作為相片來源
+      server:
+        _: SMB 伺服器
+        help: SMB 伺服器的主機名稱或 IP 位址
+      port:
+        _: SMB 連接埠
+        help: SMB TCP 連接埠，預設為 445
+      share:
+        _: SMB 共用資料夾
+        help: SMB 共用資料夾名稱
+      directory:
+        _: SMB 目錄
+        help: 共用資料夾內的目錄
+      domain:
+        _: SMB 網域
+        help: NTLM 驗證網域或工作群組
+      username:
+        _: SMB 使用者名稱
+        help: 讀取相片的 SMB 帳號
+      password:
+        _: SMB 密碼
+        help: SMB 帳號密碼
+      recursive:
+        _: SMB 包含子目錄
+        help: 也讀取子目錄中的相片
+      shuffle:
+        _: SMB 隨機播放
+        help: 隨機排列相片
     app:
       every:
         _: 相片應用程式切換下一張相片間隔
@@ -2344,6 +2387,7 @@ photos:
         _: 標籤
         example: kitchen, favorites
         help: 以逗號分隔的 Immich 標籤名稱；留空表示任何標籤
+  smb: SMB
   sources: 來源
   status:
     _: 狀態

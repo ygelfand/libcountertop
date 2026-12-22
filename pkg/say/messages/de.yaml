@@ -2224,6 +2224,17 @@ photofit:
 photos:
   app: Fotos
   entity:
+    smb:
+      enabled: "SMB Aktivieren"
+      server: "SMB Server"
+      port: "SMB Port"
+      share: "SMB Freigabe"
+      directory: "SMB Verzeichnis"
+      domain: "SMB Domäne"
+      username: "SMB Benutzername"
+      password: "SMB Passwort"
+      recursive: "SMB Unterverzeichnisse einbeziehen"
+      shuffle: "SMB Zufällige Reihenfolge"
     app:
       every: Fotos-App nächstes Foto alle
       fit: Fotos-App Anpassung
@@ -2255,6 +2266,7 @@ photos:
     status: Fotos {{.Source}} Status
   google: Google Fotos
   group:
+    smb: SMB
     google: Google Fotos
     immich: Immich
     photos: Fotos
@@ -2264,6 +2276,37 @@ photos:
     fullsize: Volle Größe
     preview: Vorschau
   setting:
+    smb:
+      enabled:
+        _: "Aktivieren"
+        help: "Verwendet eine SMB-Freigabe als Fotoquelle"
+      server:
+        _: "Server"
+        help: "Hostname oder IP-Adresse des SMB-Servers"
+      port:
+        _: "Port"
+        help: "SMB-TCP-Port, standardmäßig 445"
+      share:
+        _: "Freigabe"
+        help: "Name der SMB-Freigabe"
+      directory:
+        _: "Verzeichnis"
+        help: "Verzeichnis innerhalb der SMB-Freigabe"
+      domain:
+        _: "Domäne"
+        help: "NTLM-Domäne oder Arbeitsgruppe"
+      username:
+        _: "Benutzername"
+        help: "SMB-Konto zum Lesen der Fotos"
+      password:
+        _: "Passwort"
+        help: "Passwort des SMB-Kontos"
+      recursive:
+        _: "Unterverzeichnisse einbeziehen"
+        help: "Liest auch Fotos aus Unterverzeichnissen"
+      shuffle:
+        _: "Zufällige Reihenfolge"
+        help: "Zeigt Fotos in zufälliger Reihenfolge"
     app:
       every:
         _: Fotos-App nächstes Foto alle
@@ -2330,6 +2373,7 @@ photos:
       tags:
         _: Tags
         help: Kommagetrennte Immich-Tag-Namen als Quelle; leer bedeutet jedes Tag
+  smb: SMB
   sources: Quellen
   status:
     _: Status

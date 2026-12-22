@@ -2224,6 +2224,17 @@ photofit:
 photos:
   app: Ảnh
   entity:
+    smb:
+      enabled: "SMB Bật"
+      server: "SMB Máy chủ"
+      port: "SMB Cổng"
+      share: "SMB Chia sẻ"
+      directory: "SMB Thư mục"
+      domain: "SMB Miền"
+      username: "SMB Tên người dùng"
+      password: "SMB Mật khẩu"
+      recursive: "SMB Bao gồm thư mục con"
+      shuffle: "SMB Ngẫu nhiên"
     app:
       every: Ứng dụng Ảnh đổi ảnh mỗi
       fit: Cách vừa ảnh ứng dụng Ảnh
@@ -2255,6 +2266,7 @@ photos:
     status: Trạng thái ảnh {{.Source}}
   google: Google Photos
   group:
+    smb: SMB
     google: Google Photos
     immich: Immich
     photos: Ảnh
@@ -2264,6 +2276,37 @@ photos:
     fullsize: Kích thước đầy đủ
     preview: Xem trước
   setting:
+    smb:
+      enabled:
+        _: "Bật"
+        help: "Sử dụng thư mục chia sẻ SMB làm nguồn ảnh"
+      server:
+        _: "Máy chủ"
+        help: "Tên máy hoặc địa chỉ IP của máy chủ SMB"
+      port:
+        _: "Cổng"
+        help: "Cổng TCP SMB, mặc định 445"
+      share:
+        _: "Chia sẻ"
+        help: "Tên thư mục chia sẻ SMB"
+      directory:
+        _: "Thư mục"
+        help: "Thư mục bên trong vùng chia sẻ SMB"
+      domain:
+        _: "Miền"
+        help: "Miền NTLM hoặc nhóm làm việc"
+      username:
+        _: "Tên người dùng"
+        help: "Tài khoản SMB dùng để đọc ảnh"
+      password:
+        _: "Mật khẩu"
+        help: "Mật khẩu của tài khoản SMB"
+      recursive:
+        _: "Bao gồm thư mục con"
+        help: "Đọc cả ảnh trong các thư mục con"
+      shuffle:
+        _: "Ngẫu nhiên"
+        help: "Hiển thị ảnh theo thứ tự ngẫu nhiên"
     app:
       every:
         _: Ứng dụng Ảnh đổi ảnh mỗi
@@ -2332,6 +2375,7 @@ photos:
         _: Thẻ
         example: nhà bếp, yêu thích
         help: Tên thẻ Immich để lấy ảnh, cách nhau bằng dấu phẩy; để trống là mọi thẻ
+  smb: SMB
   sources: Nguồn
   status:
     _: Trạng thái

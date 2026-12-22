@@ -2224,6 +2224,17 @@ photofit:
 photos:
   app: Foto's
   entity:
+    smb:
+      enabled: "SMB Inschakelen"
+      server: "SMB Server"
+      port: "SMB Poort"
+      share: "SMB Share"
+      directory: "SMB Map"
+      domain: "SMB Domein"
+      username: "SMB Gebruikersnaam"
+      password: "SMB Wachtwoord"
+      recursive: "SMB Submappen opnemen"
+      shuffle: "SMB Willekeurige volgorde"
     app:
       every: Foto's-app volgende foto elke
       fit: Foto's-app passing
@@ -2255,6 +2266,7 @@ photos:
     status: Foto's {{.Source}} status
   google: Google Foto's
   group:
+    smb: SMB
     google: Google Foto's
     immich: Immich
     photos: Foto's
@@ -2264,6 +2276,37 @@ photos:
     fullsize: Volledig formaat
     preview: Voorbeeld
   setting:
+    smb:
+      enabled:
+        _: "Inschakelen"
+        help: "Gebruikt een SMB-share als fotobron"
+      server:
+        _: "Server"
+        help: "Hostnaam of IP-adres van de SMB-server"
+      port:
+        _: "Poort"
+        help: "SMB-TCP-poort, standaard 445"
+      share:
+        _: "Share"
+        help: "Naam van de SMB-share"
+      directory:
+        _: "Map"
+        help: "Map binnen de SMB-share"
+      domain:
+        _: "Domein"
+        help: "NTLM-domein of werkgroep"
+      username:
+        _: "Gebruikersnaam"
+        help: "SMB-account voor het lezen van foto's"
+      password:
+        _: "Wachtwoord"
+        help: "Wachtwoord van het SMB-account"
+      recursive:
+        _: "Submappen opnemen"
+        help: "Leest ook foto's uit submappen"
+      shuffle:
+        _: "Willekeurige volgorde"
+        help: "Toont foto's in willekeurige volgorde"
     app:
       every:
         _: Foto's-app volgende foto elke
@@ -2330,6 +2373,7 @@ photos:
       tags:
         _: Tags
         help: Door komma's gescheiden Immich-tags als bron; leeg betekent elke tag
+  smb: SMB
   sources: Bronnen
   status:
     _: Status
