@@ -2,18 +2,22 @@ package settings
 
 import (
 	"cmp"
+	"log/slog"
 	"slices"
 
 	"github.com/ygelfand/libcountertop/pkg/display/menu"
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/say"
+	setting "github.com/ygelfand/libcountertop/pkg/settings"
+	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
 
 type Feature struct {
-	Key  string
-	On   bool
-	Set  func(bool)
-	Page func() shell.View
+	Key   string
+	On    bool
+	Set   func(bool)
+	Page  func() shell.View
+	Below func() (menu.Row, func(int))
 }
 
 func FeaturesPage(read func() []Feature, push func(shell.View)) *shell.Page {
@@ -54,7 +58,36 @@ func FeaturesPage(read func() []Feature, push func(shell.View)) *shell.Page {
 			}
 			rows = append(rows, row)
 			acts = append(acts, act)
+			if f.On && f.Below != nil {
+				below, change := f.Below()
+				rows = append(rows, below)
+				acts = append(acts, change)
+			}
 		}
 		return rows, acts
 	}}
+}
+
+func BluetoothScanRow(c *setting.Controls[schema.Bluetooth]) (menu.Row, func(int)) {
+	s := c.Table.MustRow("scan")
+	shares := schema.ScanShares()
+	slices.Reverse(shares)
+	steps := menu.Steps(len(shares))
+	now := c.Read().Scan
+	return menu.Row{
+		Label: s.Title(),
+		Hint:  s.Help(),
+		Kind:  menu.Slider,
+		Level: steps.Level(slices.Index(shares, now)),
+		Snap:  steps.Snap,
+		Value: now.Label(),
+	}, func(level int) {
+		share := shares[steps.Index(level)]
+		if share == c.Read().Scan {
+			return
+		}
+		if err := c.Change(s.Name, string(share)); err != nil {
+			slog.Error("saving a setting failed", "setting", "bluetooth.scan", "err", err)
+		}
+	}
 }

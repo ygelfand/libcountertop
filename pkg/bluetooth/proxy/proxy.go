@@ -141,7 +141,7 @@ func (b *Proxy) store(s setting.Setting[schema.Bluetooth], v string) error {
 	if err != nil {
 		return err
 	}
-	if b.options.Reconnect != nil {
+	if s.Name == "proxy" && b.options.Reconnect != nil {
 		b.options.Reconnect()
 	}
 	return nil
