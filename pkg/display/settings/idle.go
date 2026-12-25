@@ -68,6 +68,8 @@ type WeatherPlaces interface {
 type WeatherRendering interface {
 	SetAnimate(bool)
 	SetThemed(bool)
+	SetBacking(config.Backing)
+	SetLevel(bool)
 	SetLook(config.WeatherLook)
 	Placement
 }
@@ -478,6 +480,13 @@ func (p *IdlePages) weatherPage(at weatherSpot) *shell.Page {
 					Kind:  menu.Toggle,
 					On:    l.Themed,
 				},
+				SegmentRow(say.T("weather.backing"), config.Backings(), l.Backing),
+				{
+					Label: say.T("weather.level"),
+					Hint:  say.T("weather.level.hint"),
+					Kind:  menu.Toggle,
+					On:    l.Level,
+				},
 			}
 			taps := []func(int){
 				func(int) { at.show(!on) },
@@ -487,6 +496,8 @@ func (p *IdlePages) weatherPage(at weatherSpot) *shell.Page {
 				SegmentPick(config.RadarSources(), p.options.Weather.SetRadarSource),
 				func(level int) { p.options.Weather.SetRadarRange(ranges[steps.Index(level)]) },
 				func(int) { at.set.SetThemed(!l.Themed) },
+				SegmentPick(config.Backings(), at.set.SetBacking),
+				func(int) { at.set.SetLevel(!l.Level) },
 			}
 			placed, placing := Placing{
 				Positions: config.Positions(),

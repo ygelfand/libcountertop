@@ -608,6 +608,14 @@ func (w WeatherWriter) Themed(v bool) error {
 	return w.s.Update(func(c *Weather) { c.Themed = v })
 }
 
+func (w WeatherWriter) Backing(v Backing) error {
+	return w.s.Update(func(c *Weather) { c.Backing = v })
+}
+
+func (w WeatherWriter) Level(v bool) error {
+	return w.s.Update(func(c *Weather) { c.Level = v })
+}
+
 func (w WeatherWriter) Position(v Position) error {
 	return w.s.Update(func(c *Weather) { c.Position = v })
 }

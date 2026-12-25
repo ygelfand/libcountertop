@@ -3361,6 +3361,7 @@ weather:
   alerts:
     hint: Cảnh báo thời tiết nguy hiểm tại Mỹ cho nhà bạn, từ National Weather Service
   animate: Hoạt ảnh
+  backing: Nền
   cond:
     clear-night: Quang
     cloudy: Nhiều mây
@@ -3390,6 +3391,9 @@ weather:
     weather: Thời tiết
   humidity: Độ ẩm {{.N}}%
   idle: Hiện trên màn hình chờ
+  level:
+    _: Căn ngang với đồng hồ
+    hint: Nằm ngang hàng với đồng hồ thay vì sát mép màn hình
   look:
     _: Kiểu hiển thị
     card: Thẻ
@@ -3409,6 +3413,9 @@ weather:
     animate:
       _: Hoạt ảnh thời tiết trên bảng điều khiển
       help: Tạo chuyển động cho biểu tượng thời tiết trên bảng điều khiển
+    backing:
+      _: Nền thời tiết trên bảng điều khiển
+      help: 'Phía sau thời tiết trên bảng điều khiển: không có gì, bóng mờ hoặc thẻ'
     dashboard:
       _: Thời tiết trên bảng điều khiển
       help: Hiển thị thời tiết hiện tại trên bảng điều khiển
@@ -3421,6 +3428,9 @@ weather:
     idle:
       _: Thời tiết trên màn hình chờ
       help: Hiển thị thời tiết hiện tại trên trình bảo vệ màn hình
+    level:
+      _: Căn thời tiết bảng điều khiển với đồng hồ
+      help: Đặt thời tiết trên bảng điều khiển ngang với đồng hồ, bỏ qua vị trí dọc
     look:
       _: Kiểu thời tiết trên bảng điều khiển
       help: 'Bố cục thời tiết trên bảng điều khiển: gọn, chồng, biểu tượng, chữ, thẻ hoặc chi tiết'
@@ -3440,6 +3450,12 @@ weather:
       animate:
         _: Hoạt ảnh thời tiết trên màn hình chờ
         help: Tạo chuyển động cho biểu tượng thời tiết trên trình bảo vệ màn hình
+      backing:
+        _: Nền thời tiết trên màn hình chờ
+        help: 'Phía sau thời tiết trên màn hình chờ: không có gì, bóng mờ hoặc thẻ'
+      level:
+        _: Căn thời tiết màn hình chờ với đồng hồ
+        help: Đặt thời tiết trên màn hình chờ ngang với đồng hồ, bỏ qua vị trí dọc
       look:
         _: Kiểu thời tiết trên màn hình chờ
         help: 'Bố cục thời tiết trên trình bảo vệ màn hình: gọn, chồng, biểu tượng, chữ, thẻ hoặc chi tiết'
