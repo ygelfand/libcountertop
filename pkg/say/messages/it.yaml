@@ -1015,6 +1015,9 @@ customdashboards:
     icon:
       _: Icona
       help: Icona in App e nel dock; Predefinita usa {{.Icon}}
+    kept:
+      _: Mantieni caricata
+      help: La dashboard resta aperta in background dopo l'uscita; si apre più in fretta, usa più memoria
     name:
       _: Nome
       help: Nome dell'app in App e nel dock

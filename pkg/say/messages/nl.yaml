@@ -1015,6 +1015,9 @@ customdashboards:
     icon:
       _: Pictogram
       help: Pictogram in Apps en het dock; Standaard gebruikt {{.Icon}}
+    kept:
+      _: Geladen houden
+      help: Het dashboard blijft na het verlaten op de achtergrond open; opent sneller, gebruikt meer geheugen
     name:
       _: Naam
       help: Naam van de app in Apps en het dock

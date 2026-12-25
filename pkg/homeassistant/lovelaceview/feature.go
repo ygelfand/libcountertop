@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"maps"
+	"slices"
 	"sync"
 	"time"
 
@@ -48,6 +50,7 @@ type Feature struct {
 	Listed hook.Hook[struct{}]
 
 	mu     sync.Mutex
+	custom map[string]*View
 	list   homeassistant.Dashboards
 	denied bool
 	ready  bool
@@ -95,8 +98,9 @@ func New(o FeatureOptions) *Feature {
 	}
 	o.Controller.Linked.Listen(func(struct{}) {
 		if f.cameBack() {
-			f.Home.Retry()
-			f.Saver.Retry()
+			for _, v := range f.all() {
+				v.Retry()
+			}
 		}
 		safe.Go("dashboard lists", f.refresh)
 	})
@@ -131,7 +135,7 @@ func (f *Feature) Controls() *setting.Controls[schema.Lovelace] { return f.knobs
 func (f *Feature) Reload(ctx context.Context) error {
 	var errs []error
 	open := 0
-	for _, v := range []*View{f.Home, f.Saver} {
+	for _, v := range f.all() {
 		err := v.Reload(ctx)
 		if errors.Is(err, ErrClosed) {
 			continue
@@ -280,8 +284,9 @@ func (f *Feature) store(s Setting, v string) error {
 		f.mu.Unlock()
 	}
 	if err == nil && (s.Name == "user" || s.Name == "theme") {
-		f.Home.Restart()
-		f.Saver.Restart()
+		for _, v := range f.all() {
+			v.Restart()
+		}
 	}
 	if err == nil && (s.Name == "header" || s.Name == "sidebar") {
 		f.Home.Restart()
@@ -353,7 +358,7 @@ func (f *Feature) Views(dashboard string) []setting.Option {
 
 // View is another dashboard page, signed in and drawn like the home one.
 func (f *Feature) View(name string, path func() string) *View {
-	return NewView(Options{
+	v := NewView(Options{
 		Name:   name,
 		Engine: f.o.Engine,
 		Path:   path,
@@ -362,6 +367,20 @@ func (f *Feature) View(name string, path func() string) *View {
 		Hint:   f.hint,
 		Redraw: f.o.Redraw,
 	})
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.custom == nil {
+		f.custom = map[string]*View{}
+	}
+	f.custom[name] = v
+	return v
+}
+
+// all are the pages that may be open: the dashboard, the screen saver and the custom dashboards.
+func (f *Feature) all() []*View {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*View{f.Home, f.Saver}, slices.Collect(maps.Values(f.custom))...)
 }
 
 func (f *Feature) table() *setting.Table[schema.Lovelace] {

@@ -1015,6 +1015,9 @@ customdashboards:
     icon:
       _: Biểu tượng
       help: Biểu tượng trong Ứng dụng và dock; Mặc định dùng {{.Icon}}
+    kept:
+      _: Giữ luôn được tải
+      help: Bảng điều khiển vẫn mở trong nền sau khi rời đi; mở nhanh hơn, dùng nhiều bộ nhớ hơn
     name:
       _: Tên
       help: Tên ứng dụng trong Ứng dụng và dock

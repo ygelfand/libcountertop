@@ -1021,6 +1021,9 @@ customdashboards:
     icon:
       _: Icon
       help: Icon in Apps and the dock; Default uses {{.Icon}}
+    kept:
+      _: Keep loaded
+      help: Dashboard stays open in the background after you leave it; opens faster, uses more memory
     name:
       _: Name
       help: Name of the app in Apps and the dock
