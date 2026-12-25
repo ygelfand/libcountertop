@@ -9,6 +9,7 @@ import (
 	esphome "github.com/ygelfand/go-esphome-device"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/ygelfand/libcountertop/pkg/assistant/activity"
 	"github.com/ygelfand/libcountertop/pkg/assistant/turn"
 	"github.com/ygelfand/libcountertop/pkg/inference/wake"
 	"github.com/ygelfand/libcountertop/pkg/inference/wakeslots"
@@ -59,12 +60,13 @@ type Options struct {
 type Satellite struct {
 	vs        *esphome.VoiceSatellite
 	turn      *turn.Conversation
+	log       *activity.Log
 	selection wakeslots.Selection
 	options   Options
 }
 
 func New(vs *esphome.VoiceSatellite, deps turn.Dependencies, options Options) *Satellite {
-	s := &Satellite{vs: vs, options: options}
+	s := &Satellite{vs: vs, log: deps.Log, options: options}
 	s.selection.Set(options.Initial)
 	vs.ActiveWakeWords = wakeslots.Advertised(options.Initial)
 	vs.MaxActiveWakeWords = uint32(options.Slots)
@@ -155,18 +157,25 @@ func (s *Satellite) alarmRinging() bool {
 	return s.options.Alarms != nil && s.options.Alarms.Ringing()
 }
 
-func (s *Satellite) Interrupt() {
+func (s *Satellite) StopWord() {
+	busy := s.turn.Busy()
+	if handled := s.Interrupt(); (handled || !busy) && s.log != nil {
+		s.log.StopWord(handled)
+	}
+}
+
+func (s *Satellite) Interrupt() bool {
 	if s.turn.Phase() == turn.Listening {
-		slog.Debug("stop word ignored, the turn is listening")
-		return
+		slog.Debug("stop ignored, the turn is listening")
+		return false
 	}
 	if !s.options.Sound.Busy() && !s.options.Timers.Ringing() && !s.alarmRinging() {
 		if playing, _ := s.options.Player.Playing(); !playing {
-			slog.Debug("stop word ignored, nothing to stop")
-			return
+			slog.Debug("stop ignored, nothing to stop")
+			return false
 		}
 	}
-	s.Stop()
+	return s.Stop()
 }
 
 func (s *Satellite) Stop() bool {

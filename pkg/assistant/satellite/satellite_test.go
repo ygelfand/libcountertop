@@ -6,6 +6,7 @@ import (
 
 	esphome "github.com/ygelfand/go-esphome-device"
 
+	"github.com/ygelfand/libcountertop/pkg/assistant/activity"
 	"github.com/ygelfand/libcountertop/pkg/assistant/turn"
 )
 
@@ -164,6 +165,28 @@ func TestTheStopWordNeedsSomethingToStop(t *testing.T) {
 	s.Interrupt()
 	if !pl.paused {
 		t.Error("the stop word left the music playing")
+	}
+}
+
+func TestTheStopWordTellsHomeAssistantWhetherItStoppedAnything(t *testing.T) {
+	s, _, tm, _, pl, _ := fixture()
+	var got []string
+	s.log = activity.New(activity.Options{
+		StopWord: func(fields map[string]string) { got = append(got, fields["handled"]) },
+	})
+
+	s.StopWord()
+	pl.playing = true
+	s.StopWord()
+	tm.ringing = true
+	s.StopWord()
+	s.Interrupt()
+
+	if want := []string{"false", "true", "true"}; !slices.Equal(got, want) {
+		t.Errorf("told %v, want %v", got, want)
+	}
+	if !pl.paused || !tm.stopped {
+		t.Errorf("player paused %v, timer stopped %v", pl.paused, tm.stopped)
 	}
 }
 
