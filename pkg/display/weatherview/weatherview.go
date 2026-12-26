@@ -68,6 +68,8 @@ func (v *View) Layer(
 	l schema.WeatherLayout,
 	vw, vh int,
 	top float32,
+	clock ui.Rect,
+	behind func(*gogui.ContainerCfg),
 	ink theme.Theme,
 ) gogui.View {
 	size := style.Reach() * float32(0.5+l.Size.Share()*1.4)
@@ -78,6 +80,20 @@ func (v *View) Layer(
 	} else {
 		r.Phase = v.phase(w, l)
 		shown = v.look(l.Look)(w, size, r, ink, l)
+		if behind != nil && l.Look != schema.WeatherCard {
+			cfg := gogui.ContainerCfg{Padding: gogui.NoPadding, Content: []gogui.View{shown}}
+			behind(&cfg)
+			shown = gogui.Column(cfg)
+		}
+	}
+	if row, ok := Beside(clock, l.Align, vw); ok && l.Level {
+		return widgets.Placed(row, gogui.Column(gogui.ContainerCfg{
+			Sizing:  gogui.FillFill,
+			Padding: gogui.NewPadding(0, margin, 0, margin),
+			HAlign:  widgets.HAligned(l.Align),
+			VAlign:  gogui.VAlignMiddle,
+			Content: []gogui.View{shown},
+		}))
 	}
 	return widgets.Placed(ui.Rect{W: vw, H: vh}, gogui.Column(widgets.Aligned(l.Placement,
 		gogui.ContainerCfg{
@@ -85,6 +101,21 @@ func (v *View) Layer(
 			Padding: gogui.NewPadding(top+margin, margin, margin, margin),
 			Content: []gogui.View{shown},
 		})))
+}
+
+// Beside is the clock's row across the screen, unless the clock is on that side of it.
+func Beside(clock ui.Rect, at schema.Align, vw int) (row ui.Rect, ok bool) {
+	return ui.Rect{Y: clock.Y, W: vw, H: clock.H}, clock.H > 0 && side(clock, vw) != at
+}
+
+func side(box ui.Rect, vw int) schema.Align {
+	switch left, right := box.X, vw-box.X-box.W; {
+	case left < right-1:
+		return schema.AlignLeft
+	case right < left-1:
+		return schema.AlignRight
+	}
+	return schema.AlignCenter
 }
 
 func (v *View) Sample(

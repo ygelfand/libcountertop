@@ -234,10 +234,14 @@ func (a *App) nativeDash(w *gogui.Window, vw, vh, top, margin int, pal theme.The
 	}
 	if r, ok := a.o.Forecast.Now(); (ok || a.weather.Alerting()) && cfg.Weather.Dashboard {
 		a.weatherDrawn = true
-		layers = append(
-			layers,
-			a.weather.Layer(w, r, cfg.Weather.WeatherLayout, vw, vh, float32(top), pal),
-		)
+		l := cfg.Weather.WeatherLayout
+		beside := box
+		if _, ok := clockview.Of(cfg.Clock.Face); !ok {
+			beside = ui.Rect{}
+		}
+		layers = append(layers, a.weather.Layer(
+			w, r, l, vw, vh, float32(top), beside, a.behind(l.Backing, box, pal), pal,
+		))
 	}
 	return layers
 }

@@ -3390,6 +3390,7 @@ weather:
   alerts:
     hint: Severe US weather warnings for your home, from the National Weather Service
   animate: Animate
+  backing: Backing
   cond:
     clear-night: Clear
     cloudy: Cloudy
@@ -3419,6 +3420,9 @@ weather:
     weather: Weather
   humidity: Humidity {{.N}}%
   idle: Show on screen saver
+  level:
+    _: Line up with clock
+    hint: Sits level with the clock instead of at the edge of the screen
   look:
     _: Look
     card: Card
@@ -3438,6 +3442,9 @@ weather:
     animate:
       _: Animate dashboard weather
       help: Animates the dashboard weather icon
+    backing:
+      _: Dashboard weather backing
+      help: Draws nothing, a soft shade or a card behind the dashboard weather
     dashboard:
       _: Weather on dashboard
       help: Shows the current weather on the dashboard
@@ -3452,6 +3459,9 @@ weather:
     idle:
       _: Weather on screen saver
       help: Shows the current weather on the screen saver
+    level:
+      _: Line up dashboard weather with clock
+      help: Puts the dashboard weather level with the clock, ignoring its vertical position
     look:
       _: Dashboard weather look
       help: 'Layout of the dashboard weather: compact, stack, icon, words, card or detail'
@@ -3471,6 +3481,12 @@ weather:
       animate:
         _: Animate screen saver weather
         help: Animates the screen saver weather icon
+      backing:
+        _: Screen saver weather backing
+        help: Draws nothing, a soft shade or a card behind the screen saver weather
+      level:
+        _: Line up screen saver weather with clock
+        help: Puts the screen saver weather level with the clock, ignoring its vertical position
       look:
         _: Screen saver weather look
         help: 'Layout of the screen saver weather: compact, stack, icon, words, card or detail'

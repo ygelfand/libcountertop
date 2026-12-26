@@ -128,7 +128,15 @@ func (a *App) idle(w *gogui.Window, v *idleview.View) gogui.View {
 	}
 	if r, ok := a.o.Forecast.Now(); (ok || a.weather.Alerting()) && cfg.Weather.Idle &&
 		!night.Quiet() {
-		layers = append(layers, a.weather.Layer(w, r, cfg.Weather.SaverLayout(), vw, vh, 0, pal))
+		l := cfg.Weather.SaverLayout()
+		beside := box
+		if _, ok := clockview.Of(idle.Face); !ok {
+			beside = ui.Rect{}
+		}
+		layers = append(
+			layers,
+			a.weather.Layer(w, r, l, vw, vh, 0, beside, a.behind(l.Backing, box, pal), pal),
+		)
 	}
 	for n, slot := range slots {
 		if slot.Photos() {

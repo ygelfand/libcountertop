@@ -3372,6 +3372,7 @@ weather:
   alerts:
     hint: Waarschuwingen voor zwaar weer in de VS van de National Weather Service voor je huis
   animate: Animeren
+  backing: Achtergrond
   cond:
     clear-night: Helder
     cloudy: Bewolkt
@@ -3401,6 +3402,9 @@ weather:
     weather: Weer
   humidity: Luchtvochtigheid {{.N}}%
   idle: Tonen op de schermbeveiliging
+  level:
+    _: Uitlijnen met klok
+    hint: Staat op gelijke hoogte met de klok in plaats van aan de schermrand
   look:
     _: Weergave
     card: Kaart
@@ -3420,6 +3424,9 @@ weather:
     animate:
       _: Dashboardweer animeren
       help: Animeert het weerpictogram op het dashboard
+    backing:
+      _: Achtergrond van het dashboardweer
+      help: Tekent niets, een zachte schaduw of een kaart achter het dashboardweer
     dashboard:
       _: Weer op het dashboard
       help: Toont het huidige weer op het dashboard
@@ -3432,6 +3439,9 @@ weather:
     idle:
       _: Weer op de schermbeveiliging
       help: Toont het huidige weer op de schermbeveiliging
+    level:
+      _: Dashboardweer uitlijnen met klok
+      help: Zet het dashboardweer op de hoogte van de klok, ongeacht de verticale positie
     look:
       _: Weergave van het dashboardweer
       help: 'Indeling van het dashboardweer: compact, stapel, pictogram, woorden, kaart of detail'
@@ -3451,6 +3461,12 @@ weather:
       animate:
         _: Weer op de schermbeveiliging animeren
         help: Animeert het weerpictogram op de schermbeveiliging
+      backing:
+        _: Achtergrond van het weer op de schermbeveiliging
+        help: Tekent niets, een zachte schaduw of een kaart achter het weer op de schermbeveiliging
+      level:
+        _: Weer op de schermbeveiliging uitlijnen met klok
+        help: Zet het weer op de schermbeveiliging op de hoogte van de klok, ongeacht de verticale positie
       look:
         _: Weergave van het weer op de schermbeveiliging
         help: 'Indeling van het weer op de schermbeveiliging: compact, stapel, pictogram, woorden, kaart of detail'

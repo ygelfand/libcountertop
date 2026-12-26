@@ -3376,6 +3376,7 @@ weather:
   alerts:
     hint: Allerte meteo gravi per la tua casa, dal National Weather Service
   animate: Animazione
+  backing: Sfondo
   cond:
     clear-night: Sereno
     cloudy: Nuvoloso
@@ -3405,6 +3406,9 @@ weather:
     weather: Meteo
   humidity: Umidità {{.N}}%
   idle: Mostra nel salvaschermo
+  level:
+    _: Allinea all'orologio
+    hint: Alla stessa altezza dell'orologio invece che al bordo dello schermo
   look:
     _: Aspetto
     card: Scheda
@@ -3424,6 +3428,9 @@ weather:
     animate:
       _: Animazione meteo dashboard
       help: Anima l'icona del meteo nella dashboard
+    backing:
+      _: Sfondo meteo dashboard
+      help: 'Dietro il meteo della dashboard: niente, un''ombra leggera o una scheda'
     dashboard:
       _: Meteo nella dashboard
       help: Mostra il meteo attuale nella dashboard
@@ -3436,6 +3443,9 @@ weather:
     idle:
       _: Meteo nel salvaschermo
       help: Mostra il meteo attuale sul salvaschermo
+    level:
+      _: Allinea il meteo dashboard all'orologio
+      help: Mette il meteo della dashboard all'altezza dell'orologio, ignorando la posizione verticale
     look:
       _: Aspetto meteo dashboard
       help: 'Disposizione del meteo nella dashboard: compatto, pila, icona, parole, scheda o dettaglio'
@@ -3455,6 +3465,12 @@ weather:
       animate:
         _: Animazione meteo salvaschermo
         help: Anima l'icona del meteo sul salvaschermo
+      backing:
+        _: Sfondo meteo salvaschermo
+        help: 'Dietro il meteo del salvaschermo: niente, un''ombra leggera o una scheda'
+      level:
+        _: Allinea il meteo salvaschermo all'orologio
+        help: Mette il meteo del salvaschermo all'altezza dell'orologio, ignorando la posizione verticale
       look:
         _: Aspetto meteo salvaschermo
         help: 'Disposizione del meteo sul salvaschermo: compatto, pila, icona, parole, scheda o dettaglio'
