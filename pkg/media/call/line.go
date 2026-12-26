@@ -14,8 +14,9 @@ import (
 )
 
 const (
-	homeCaller = "homeassistant"
-	stunAsk    = 2 * time.Second
+	homeCaller  = "homeassistant"
+	stunAsk     = 2 * time.Second
+	allowedWait = 6 * time.Second
 )
 
 type line interface {
@@ -73,7 +74,7 @@ func (c *Calls) Actions() []*esphome.Action {
 	return []*esphome.Action{
 		{
 			Name:        "call_offer",
-			Description: "Ring the device with a WebRTC call from Home Assistant; answers ringing, busy or refused.",
+			Description: "Ring the device with a WebRTC call from Home Assistant; answers ringing, busy, refused or no_actions.",
 			Args: []esphome.Arg{
 				{
 					Name:        "session",
@@ -111,6 +112,12 @@ func (c *Calls) homeOffer(call esphome.Call) (any, error) {
 	session, sdp := call.String("session"), call.String("sdp")
 	if session == "" || sdp == "" {
 		return map[string]any{"status": "refused"}, nil
+	}
+	ctx, cancel := context.WithTimeout(c.ctx, allowedWait)
+	defer cancel()
+	if !c.options.Home.Allowed(ctx) {
+		slog.Warn("call not taken: Home Assistant does not allow this device's actions")
+		return map[string]any{"status": "no_actions"}, nil
 	}
 	name := call.String("from")
 	if name == "" {

@@ -35,6 +35,7 @@ type Media interface{ Pause() }
 
 type Home interface {
 	Call(ctx context.Context, action string, data map[string]string) error
+	Allowed(ctx context.Context) bool
 	StunServers(ctx context.Context) ([]string, error)
 }
 

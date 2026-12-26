@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"testing"
 
+	esphome "github.com/ygelfand/go-esphome-device"
+
 	discovery "github.com/ygelfand/libcountertop/pkg/network/peer"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
@@ -16,6 +18,28 @@ type homeCalls struct {
 	data    []map[string]string
 	stun    []string
 	refused error
+	blocked bool
+}
+
+func (h *homeCalls) Allowed(context.Context) bool { return !h.blocked }
+
+func TestAHomeOfferItCannotAnswerNeverRings(t *testing.T) {
+	c := New(Dependencies{
+		Settings: &callSettings{value: schema.DefaultCall()},
+		Home:     &homeCalls{blocked: true},
+	})
+	t.Cleanup(c.Close)
+	offer, err := esphome.NewCall(map[string]any{"session": "s1", "sdp": "v=0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := c.homeOffer(offer)
+	if status, _ := got.(map[string]any); err != nil || status["status"] != "no_actions" {
+		t.Errorf("answered %v, %v, want no_actions", got, err)
+	}
+	if _, ringing := c.Now(); ringing {
+		t.Error("it rings with no way to answer")
+	}
 }
 
 func (h *homeCalls) StunServers(context.Context) ([]string, error) { return h.stun, h.refused }
