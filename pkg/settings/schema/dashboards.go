@@ -17,6 +17,7 @@ type CustomDashboard struct {
 	Icon      string `json:"icon,omitempty"`
 	Dashboard string `json:"dashboard"`
 	View      string `json:"view,omitempty"`
+	Kept      bool   `json:"kept,omitempty"`
 }
 
 const (

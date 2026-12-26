@@ -1021,6 +1021,9 @@ customdashboards:
     icon:
       _: 圖示
       help: 應用程式與固定列中的圖示；預設使用 {{.Icon}}
+    kept:
+      _: 保持載入
+      help: 離開後儀表板仍在背景保持開啟；開啟較快，但使用較多記憶體
     name:
       _: 名稱
       help: 應用程式在應用程式清單與固定列中的名稱
@@ -1845,7 +1848,7 @@ iptv:
   play: 播放
   season: 第 {{.N}} 季
   series: 影集
-  noaccount: 請在設定中輸入您的 IPTV 伺服器、使用者名稱與密碼
+  noaccount: 請在設定中輸入播放清單網址，或您的 IPTV 伺服器、使用者名稱與密碼
   noguide: 無節目表
   favorites: 我的最愛
   more: '還有 {{.N}} 個'
@@ -1861,6 +1864,9 @@ iptv:
     password:
       _: 密碼
       help: IPTV 帳戶的密碼
+    playlist:
+      _: 播放清單
+      help: M3U 頻道清單的網址；設定後會顯示清單中的頻道，而不使用下方的帳戶
     server:
       _: 伺服器
       help: IPTV 供應商的 Xtream Codes 伺服器位址，例如 tv.example.com:8080；未指定通訊協定時預設為 http
@@ -1879,6 +1885,7 @@ iptv:
     refused: 帳戶遭拒
     unreachable: 無法連線至伺服器
   unreachable: 無法連線至您的 IPTV 伺服器
+  ungrouped: 其他頻道
 jellyfin:
   app: Jellyfin
   asking: 正在取得登入代碼…
