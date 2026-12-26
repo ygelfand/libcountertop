@@ -2272,6 +2272,7 @@ photos:
       people: Immich people
       quality: Immich quality
       server: Immich server
+      skip_albums: Immich albums to skip
       tags: Immich tags
     status: Photos {{.Source}} status
   google: Google Photos
@@ -2355,6 +2356,10 @@ photos:
         _: Server
         example: https://photos.example.com
         help: Address of the Immich server
+      skip_albums:
+        _: Skip albums
+        example: Receipts, Screenshots
+        help: Comma-separated Immich album names to leave out, even when a photo is also in another album
       tags:
         _: Tags
         example: kitchen, favorites

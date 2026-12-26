@@ -2272,6 +2272,7 @@ photos:
       people: Immich 人物
       quality: Immich 畫質
       server: Immich 伺服器
+      skip_albums: 略過的 Immich 相簿
       tags: Immich 標籤
     status: 相片 {{.Source}} 狀態
   google: Google 相片
@@ -2355,6 +2356,9 @@ photos:
         _: 伺服器
         example: https://photos.example.com
         help: Immich 伺服器位址
+      skip_albums:
+        _: 略過相簿
+        help: 以逗號分隔要略過的 Immich 相簿名稱；即使相片也在其他相簿中仍會略過
       tags:
         _: 標籤
         example: kitchen, favorites

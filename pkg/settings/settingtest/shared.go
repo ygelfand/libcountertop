@@ -49,6 +49,7 @@ var Shared = Coverage{
 		"Photos.Immich.Server":      "photos.immich.server",
 		"Photos.Immich.Key":         "photos.immich.key",
 		"Photos.Immich.Albums":      "photos.immich.albums",
+		"Photos.Immich.SkipAlbums":  "photos.immich.skip_albums",
 		"Photos.Immich.Tags":        "photos.immich.tags",
 		"Photos.Immich.People":      "photos.immich.people",
 		"Photos.Immich.Favorites":   "photos.immich.favorites",

@@ -2266,6 +2266,7 @@ photos:
       people: Immich-personen
       quality: Immich-kwaliteit
       server: Immich-server
+      skip_albums: Over te slaan Immich-albums
       tags: Immich-tags
     status: Foto's {{.Source}} status
   google: Google Foto's
@@ -2342,6 +2343,9 @@ photos:
       server:
         _: Server
         help: Adres van de Immich-server
+      skip_albums:
+        _: Albums overslaan
+        help: Door komma's gescheiden Immich-albumnamen om over te slaan, ook als een foto in een ander album staat
       tags:
         _: Tags
         help: Door komma's gescheiden Immich-tags als bron; leeg betekent elke tag

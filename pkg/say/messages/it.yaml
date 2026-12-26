@@ -2266,6 +2266,7 @@ photos:
       people: Persone Immich
       quality: Qualità Immich
       server: Server Immich
+      skip_albums: Album Immich da escludere
       tags: Tag Immich
     status: Stato foto {{.Source}}
   google: Google Photos
@@ -2343,6 +2344,9 @@ photos:
       server:
         _: Server
         help: Indirizzo del server Immich
+      skip_albums:
+        _: Escludi album
+        help: Nomi degli album Immich da escludere, separati da virgole, anche se una foto è pure in un altro album
       tags:
         _: Tag
         example: cucina, preferiti

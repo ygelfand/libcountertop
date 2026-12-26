@@ -2266,6 +2266,7 @@ photos:
       people: Immich-Personen
       quality: Immich-Qualität
       server: Immich-Server
+      skip_albums: Ausgelassene Immich-Alben
       tags: Immich-Tags
     status: Fotos {{.Source}} Status
   google: Google Fotos
@@ -2342,6 +2343,9 @@ photos:
       server:
         _: Server
         help: Adresse des Immich-Servers
+      skip_albums:
+        _: Alben auslassen
+        help: Kommagetrennte Immich-Albumnamen, die ausgelassen werden, auch wenn ein Foto noch in einem anderen Album ist
       tags:
         _: Tags
         help: Kommagetrennte Immich-Tag-Namen als Quelle; leer bedeutet jedes Tag

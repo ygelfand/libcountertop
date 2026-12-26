@@ -2266,6 +2266,7 @@ photos:
       people: Người trong Immich
       quality: Chất lượng Immich
       server: Máy chủ Immich
+      skip_albums: Album Immich bỏ qua
       tags: Thẻ Immich
     status: Trạng thái ảnh {{.Source}}
   google: Google Photos
@@ -2343,6 +2344,9 @@ photos:
       server:
         _: Máy chủ
         help: Địa chỉ máy chủ Immich
+      skip_albums:
+        _: Bỏ qua album
+        help: Tên album Immich cần bỏ qua, cách nhau bằng dấu phẩy, kể cả khi ảnh cũng có trong album khác
       tags:
         _: Thẻ
         example: nhà bếp, yêu thích

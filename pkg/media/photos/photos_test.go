@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/media/immich"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
 
@@ -24,6 +25,7 @@ type server struct {
 	perms   []string
 	deny    string
 	gone    string
+	skipped string
 
 	mu       sync.Mutex
 	down     bool
@@ -98,7 +100,18 @@ func (s *server) start(t *testing.T) string {
 		s.mu.Lock()
 		s.searches = append(s.searches, body)
 		s.mu.Unlock()
-		var out []map[string]any
+		out := []map[string]any{}
+		filter, _ := body["filter"].(map[string]any)
+		if either, ok := filter["or"].([]any); ok {
+			for _, one := range either {
+				id := one.(map[string]any)["id"].(map[string]any)["eq"]
+				if id != s.skipped {
+					out = append(out, map[string]any{"id": id, "type": "IMAGE"})
+				}
+			}
+			_ = json.NewEncoder(w).Encode(out)
+			return
+		}
 		for i := range s.assets {
 			out = append(out, map[string]any{
 				"id":            fmt.Sprintf("a%d", i),
@@ -268,6 +281,53 @@ func TestNamesResolveAndUnknownNamesSaySo(t *testing.T) {
 	l.step(context.Background())
 	if st := l.State("immich"); st.Status != Unknown || st.Missing != "Trips" {
 		t.Errorf("state %+v", st)
+	}
+}
+
+func TestSkippedAlbumsAreLeftOutOfDrawsAndMemories(t *testing.T) {
+	for _, skipped := range []string{"mem", ""} {
+		srv := &server{version: "v3.3.1", key: "k", assets: 6, memory: "mem", skipped: skipped}
+		l, _ := library(t, on(schema.Immich{
+			Server: srv.start(t), Key: "k", Memories: true, SkipAlbums: "kitchen",
+		}), t.TempDir())
+		l.step(context.Background())
+		if len(srv.searches) != 2 {
+			t.Fatalf(
+				"%d searches, want one for the memories and one for the rest",
+				len(srv.searches),
+			)
+		}
+		for _, body := range srv.searches {
+			filter, _ := body["filter"].(map[string]any)
+			albums, _ := filter["albumIds"].(map[string]any)
+			if fmt.Sprint(albums["none"]) != "[album-1]" || albums["any"] != nil {
+				t.Errorf("albums %v, want none of album-1", albums)
+			}
+		}
+		if first, ok := l.Next(); !ok || (first.ID == "mem") != (skipped == "") {
+			t.Errorf("skipping %q, the first picture is %q", skipped, first.ID)
+		}
+	}
+}
+
+func TestAnUnknownAlbumToSkipShowsNothing(t *testing.T) {
+	srv := &server{version: "v3.3.1", key: "k", assets: 2}
+	l, _ := library(t, on(schema.Immich{Server: srv.start(t), Key: "k", SkipAlbums: "Kichen"}),
+		t.TempDir())
+	l.step(context.Background())
+	if st := l.State("immich"); st.Status != Unknown || st.Missing != "Kichen" {
+		t.Errorf("state %+v", st)
+	}
+	if _, ok := l.Next(); ok {
+		t.Error("a picture is shown while an album to skip is not known")
+	}
+}
+
+func TestEveryAlbumOfASkippedNameIsSkipped(t *testing.T) {
+	all := []immich.Album{{ID: "1", Name: "Trip"}, {ID: "2", Name: "Home"}, {ID: "3", Name: "trip"}}
+	got, err := everyAlbum([]string{"Trip", "2"}, all)
+	if err != nil || !slices.Equal(got, []string{"1", "3", "2"}) {
+		t.Errorf("skipping %v, %v", got, err)
 	}
 }
 

@@ -64,6 +64,11 @@ func NewTable() *Table {
 			func(c *schema.Photos) *string { return &c.Immich.Albums },
 		),
 		setting.Words(
+			Setting{Name: "immich.skip_albums", Group: ImmichGroup, Icon: "mdi:image-off"},
+			listMost,
+			func(c *schema.Photos) *string { return &c.Immich.SkipAlbums },
+		),
+		setting.Words(
 			Setting{Name: "immich.tags", Group: ImmichGroup, Icon: "mdi:tag-multiple"},
 			listMost,
 			func(c *schema.Photos) *string { return &c.Immich.Tags },
