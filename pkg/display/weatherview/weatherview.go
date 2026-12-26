@@ -173,6 +173,20 @@ func line(gap float32, content ...gogui.View) gogui.View {
 	)
 }
 
+func lettering(
+	weight glyph.Typeface,
+	size float32,
+	c theme.Color,
+	ink theme.Theme,
+	l schema.WeatherLayout,
+) gogui.TextStyle {
+	st := clockview.Lettering(weight, size, c)
+	if *l.Behind() != schema.BackingNone {
+		return st
+	}
+	return clockview.Outlined(st, ink)
+}
+
 func (v *View) compact(
 	_ *gogui.Window,
 	size float32,
@@ -180,7 +194,7 @@ func (v *View) compact(
 	ink theme.Theme,
 	l schema.WeatherLayout,
 ) gogui.View {
-	big := clockview.Lettering(glyph.TypefaceBold, size, ink.Text)
+	big := lettering(glyph.TypefaceBold, size, ink.Text, ink, l)
 	return line(
 		size*0.2,
 		icon(r.Condition, r.Phase, size*1.1, ink, l),
@@ -195,8 +209,8 @@ func (v *View) stack(
 	ink theme.Theme,
 	l schema.WeatherLayout,
 ) gogui.View {
-	big := clockview.Lettering(glyph.TypefaceBold, size*1.3, ink.Text)
-	small := clockview.Lettering(glyph.TypefaceRegular, size*0.4, ink.Muted)
+	big := lettering(glyph.TypefaceBold, size*1.3, ink.Text, ink, l)
+	small := lettering(glyph.TypefaceRegular, size*0.4, ink.Muted, ink, l)
 	return stacked(l, []gogui.View{
 		gogui.Label(degrees(r), big),
 		line(
@@ -214,7 +228,7 @@ func (v *View) iconLook(
 	ink theme.Theme,
 	l schema.WeatherLayout,
 ) gogui.View {
-	st := clockview.Lettering(glyph.TypefaceBold, size*0.7, ink.Text)
+	st := lettering(glyph.TypefaceBold, size*0.7, ink.Text, ink, l)
 	return stacked(l,
 		[]gogui.View{
 			icon(r.Condition, r.Phase, size*1.8, ink, l),
@@ -228,11 +242,11 @@ func (v *View) words(
 	size float32,
 	r weather.Reading,
 	ink theme.Theme,
-	_ schema.WeatherLayout,
+	l schema.WeatherLayout,
 ) gogui.View {
 	return gogui.Label(
 		condition(r)+", "+degrees(r),
-		clockview.Lettering(glyph.TypefaceRegular, size*0.6, ink.Text),
+		lettering(glyph.TypefaceRegular, size*0.6, ink.Text, ink, l),
 	)
 }
 
@@ -273,8 +287,8 @@ func (v *View) detail(
 	ink theme.Theme,
 	l schema.WeatherLayout,
 ) gogui.View {
-	big := clockview.Lettering(glyph.TypefaceBold, size, ink.Text)
-	small := clockview.Lettering(glyph.TypefaceRegular, size*0.33, ink.Muted)
+	big := lettering(glyph.TypefaceBold, size, ink.Text, ink, l)
+	small := lettering(glyph.TypefaceRegular, size*0.33, ink.Muted, ink, l)
 	lines := []gogui.View{
 		line(
 			size*0.2,
