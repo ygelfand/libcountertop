@@ -80,6 +80,25 @@ func TestPlaylistChannels(t *testing.T) {
 	}
 }
 
+func TestPlaylistLeavesOutMoviesAndEpisodes(t *testing.T) {
+	c := listServer(t, "#EXTM3U\n"+
+		"#EXTINF:-1 group-title=\"News\",One\nhttp://x/live/1.m3u8\n"+
+		"#EXTINF:-1 group-title=\"Films\",Film\nhttp://x/movie/2.MKV?token=a\n"+
+		"#EXTINF:-1 group-title=\"Series\",Episode\nhttp://x/series/3.mp4\n"+
+		"#EXTINF:-1 group-title=\"News\",Two\nhttp://x/live/4\n")
+	all, err := c.LiveChannels(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(all) != 2 || all[0].Name != "One" || all[1].Name != "Two" {
+		t.Errorf("channels %+v, want One and Two", all)
+	}
+	cats, err := c.LiveCategories(context.Background())
+	if err != nil || len(cats) != 1 || cats[0].Name != "News" {
+		t.Errorf("categories %+v, %v, want only News", cats, err)
+	}
+}
+
 func TestPlaylistKeepsIDsWhenReordered(t *testing.T) {
 	ids := func(body string) map[string]int64 {
 		all, err := listServer(t, body).LiveChannels(context.Background(), "")

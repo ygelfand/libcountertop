@@ -208,7 +208,8 @@ func readPlaylist(r io.Reader, from *url.URL) (lineup, error) {
 		ch, label := next, group
 		next, group = Channel{}, ""
 		at, err := from.Parse(line)
-		if err != nil || (at.Scheme != "http" && at.Scheme != "https") || ch.Name == "" {
+		if err != nil || (at.Scheme != "http" && at.Scheme != "https") || ch.Name == "" ||
+			recorded(at) {
 			continue
 		}
 		stream := at.String()
@@ -240,6 +241,15 @@ func readPlaylist(r io.Reader, from *url.URL) (lineup, error) {
 		return lineup{}, ErrPlaylist
 	}
 	return out, nil
+}
+
+// Providers list movies and episodes in the same file as the channels.
+func recorded(stream *url.URL) bool {
+	switch strings.ToLower(path.Ext(stream.Path)) {
+	case ".mp4", ".mkv", ".avi", ".mov", ".m4v", ".wmv":
+		return true
+	}
+	return false
 }
 
 func entry(line string) (Channel, string) {
