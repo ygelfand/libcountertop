@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -750,7 +751,7 @@ func (s *Stream) media(ctx context.Context, u string) (*playlist.Media, string, 
 	if s.o.Rewrite != nil {
 		body = s.o.Rewrite(ctx, final, body)
 	}
-	pl, err := playlist.Unmarshal(body)
+	pl, err := playlist.Unmarshal(lenient(body))
 	if err != nil {
 		return nil, "", fmt.Errorf("hls: playlist: %w", err)
 	}
@@ -1372,11 +1373,38 @@ func fetchPlaylist(ctx context.Context, master string, o Options) (playlist.Play
 	if err != nil {
 		return nil, err
 	}
-	pl, err := playlist.Unmarshal(body)
+	pl, err := playlist.Unmarshal(lenient(body))
 	if err != nil {
 		return nil, fmt.Errorf("hls: %w", err)
 	}
 	return pl, nil
+}
+
+// Twitch writes TIME-OFFSET=0 into a playlist that opens with an ad, and gohlslib refuses it as missing.
+func lenient(body []byte) []byte {
+	if !bytes.Contains(body, []byte("#EXT-X-START:")) {
+		return body
+	}
+	var out [][]byte
+	for _, line := range bytes.Split(body, []byte("\n")) {
+		t := bytes.TrimSpace(line)
+		if bytes.HasPrefix(t, []byte("#EXT-X-START:")) && !startOffset(t) {
+			continue
+		}
+		out = append(out, line)
+	}
+	return bytes.Join(out, []byte("\n"))
+}
+
+var startAt = regexp.MustCompile(`TIME-OFFSET=(-?[\d.]+)`)
+
+func startOffset(tag []byte) bool {
+	m := startAt.FindSubmatch(tag)
+	if m == nil {
+		return false
+	}
+	f, err := strconv.ParseFloat(string(m[1]), 64)
+	return err == nil && f != 0
 }
 
 func client(o Options) *http.Client {
