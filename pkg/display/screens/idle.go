@@ -74,6 +74,14 @@ func (a *App) idle(w *gogui.Window, v *idleview.View) gogui.View {
 		})
 	}
 	cfg := a.o.Settings()
+	if np := a.o.NowPlaying; !night.Quiet() && !cfg.Idle.ScreenOff() &&
+		np != nil && np.Visible != nil && np.Now != nil && np.Visible() {
+		track := np.Now()
+		if track.State == "playing" || track.State == "paused" {
+			v.KeepClock(vw, vh)
+			return a.nowPlaying(w, v, track)
+		}
+	}
 	idle := idleview.Dark(cfg.Idle, cfg.Clock.Face, night)
 	pal := a.ui.Palette()
 	slots := v.Keep(vw, vh)

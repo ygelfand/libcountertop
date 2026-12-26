@@ -25,17 +25,19 @@ const (
 )
 
 type View struct {
-	options Dependencies
-	mu      sync.Mutex
-	vis     [2]visual.Visual
-	kinds   [2]string
-	running bool
-	stop    context.CancelFunc
-	done    chan struct{}
-	shown   string
-	spot    Spot
-	moved   time.Time
-	night   config.Night
+	clockOnly   bool
+	clockSecond int64
+	options     Dependencies
+	mu          sync.Mutex
+	vis         [2]visual.Visual
+	kinds       [2]string
+	running     bool
+	stop        context.CancelFunc
+	done        chan struct{}
+	shown       string
+	spot        Spot
+	moved       time.Time
+	night       config.Night
 
 	gmu    sync.Mutex
 	gl     [2]*shading
@@ -90,10 +92,30 @@ func (v *View) read() Settings {
 		night = config.NightOff
 	}
 	cfg.Idle = Dark(cfg.Idle, cfg.Clock.Face, night)
+	v.mu.Lock()
+	clockOnly := v.clockOnly
+	v.mu.Unlock()
+	if clockOnly {
+		cfg.Idle.First, cfg.Idle.Second = config.IdleVisual{}, config.IdleVisual{}
+	}
 	return cfg
 }
 
 func (v *View) Keep(w, h int) []config.IdleVisual {
+	return v.keep(w, h, false)
+}
+
+// KeepClock keeps the idle lifecycle and redraws running, but hides native
+// photo and visual surfaces while a foreground idle panel is displayed.
+func (v *View) KeepClock(w, h int) {
+	v.keep(w, h, true)
+}
+
+func (v *View) keep(w, h int, clockOnly bool) []config.IdleVisual {
+	v.mu.Lock()
+	v.clockOnly = clockOnly
+	v.clockSecond = time.Now().Unix()
+	v.mu.Unlock()
 	cfg := v.read()
 	slots := Chosen(cfg.Idle)
 
@@ -332,7 +354,7 @@ func (v *View) run(ctx context.Context) {
 		}
 
 		v.mu.Lock()
-		stale := v.shown != key(cfg, time.Now()) ||
+		stale := v.clockOnly && v.clockSecond != now.Unix() || v.shown != key(cfg, time.Now()) ||
 			moving(cfg.Idle) && now.Sub(v.moved) >= moveEvery
 		v.mu.Unlock()
 		if stale {

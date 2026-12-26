@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/display/covers"
 	"github.com/ygelfand/libcountertop/pkg/display/gpu"
 	"github.com/ygelfand/libcountertop/pkg/display/photoframe"
 
@@ -151,6 +152,8 @@ type Board struct {
 }
 
 type Options struct {
+	NowPlaying *NowPlayingOptions
+
 	Name       string
 	UISize     string
 	DeviceName func() string
@@ -221,6 +224,8 @@ type Options struct {
 }
 
 type App struct {
+	nowPlayingCovers *covers.Covers
+
 	o       Options
 	ui      *widgets.UI
 	nav     *navigation.Nav

@@ -3,6 +3,8 @@ package covers
 import (
 	"container/list"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"image"
 	"log/slog"
@@ -112,7 +114,7 @@ func (c *Covers) trim() {
 func (c *Covers) load(url string, k *cover, raw []byte, side int) {
 	var err error
 	if raw == nil {
-		slog.Debug("cover download", "prefix", c.o.Prefix, "url", url)
+		slog.Debug("cover download", "prefix", c.o.Prefix)
 		ctx, cancel := context.WithTimeout(context.Background(), askTime)
 		raw, err = c.o.Get(ctx, url)
 		cancel()
@@ -134,7 +136,7 @@ func (c *Covers) load(url string, k *cover, raw []byte, side int) {
 	}
 	c.mu.Unlock()
 	if err != nil {
-		slog.Debug("cover", "url", url, "err", err)
+		slog.Debug("cover", "prefix", c.o.Prefix, "err", err)
 		return
 	}
 	if c.o.Redraw != nil {
@@ -166,5 +168,6 @@ func (c *Covers) register(key string, raw []byte, side int) (string, error) {
 }
 
 func (c *Covers) key(url string, side int) string {
-	return c.o.Prefix + "/" + strconv.Itoa(side) + "/" + url
+	digest := sha256.Sum256([]byte(url))
+	return c.o.Prefix + "/" + strconv.Itoa(side) + "/" + hex.EncodeToString(digest[:])
 }

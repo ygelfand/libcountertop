@@ -1724,6 +1724,7 @@ idle:
     _: Avvia dopo
     title: Avvia dopo
   entity:
+    now_playing_entity: "Lettore multimediale in riproduzione"
     photo_every: Salvaschermo foto successiva ogni
     photo_fit: Salvaschermo adattamento foto
     photo_transition: Salvaschermo transizione foto
@@ -1745,6 +1746,9 @@ idle:
   none: Nessuno
   'off': Schermo spento
   setting:
+    now_playing_entity:
+      _: "Lettore multimediale in riproduzione"
+      help: "Entità media_player di Home Assistant da mostrare nel salvaschermo; lasciare vuoto per disattivare"
     after:
       _: Schermo inattivo dopo
       help: Inattività prima che si apra il salvaschermo; Mai non lo apre da solo

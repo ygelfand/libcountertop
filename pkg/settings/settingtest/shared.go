@@ -12,6 +12,7 @@ var Shared = Coverage{
 		"Voice.Off":            {"voice.action.", "voice.command."},
 	},
 	Rows: map[string]string{
+		"Idle.NowPlayingEntity":     "idle.now_playing_entity",
 		"Dashboards.Tessera":        "customdashboards.tessera",
 		"Feedback.Chime":            "feedback.chime",
 		"Feedback.Failure":          "feedback.failure",

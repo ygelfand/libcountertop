@@ -3,9 +3,10 @@ package schema
 import "github.com/ygelfand/libcountertop/pkg/say"
 
 type Idle struct {
-	After Delay `json:"after"`
-	Media Delay `json:"media"`
-	Face  Face  `json:"face"`
+	NowPlayingEntity string `json:"now_playing_entity,omitempty"`
+	After            Delay  `json:"after"`
+	Media            Delay  `json:"media"`
+	Face             Face   `json:"face"`
 	Placement
 	Backing Backing    `json:"backing"`
 	First   IdleVisual `json:"first"`
