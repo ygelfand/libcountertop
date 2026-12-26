@@ -50,7 +50,9 @@ func TestOnlyTheProxySwitchReconnectsHomeAssistant(t *testing.T) {
 	if kept.at.Scan != schema.ScanShare2 || reconnects != 0 {
 		t.Errorf("scan = %q with %d reconnects, want 2 with none", kept.at.Scan, reconnects)
 	}
-	b.SetProxy(true)
+	if err := b.Controls().Change("proxy", "on"); err != nil {
+		t.Fatal(err)
+	}
 	if !kept.at.Proxy || reconnects != 1 {
 		t.Errorf("proxy = %v with %d reconnects, want on with one", kept.at.Proxy, reconnects)
 	}

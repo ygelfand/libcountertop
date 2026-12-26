@@ -1,4 +1,5 @@
 #include "platform.h"
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -125,14 +126,33 @@ int drm_provisioned(const uint8_t *resp, uint32_t len) {
 	return OK;
 }
 
-void drm_close(uint32_t id) {
-	drm_session *s = find(id);
-	if (!s) return;
+static void *end_session(void *arg) {
+	drm_session *s = arg;
 	if (s->crypto) AMediaCrypto_delete(s->crypto);
 	AMediaDrm_closeSession(s->drm, &s->sid);
 	AMediaDrm_release(s->drm);
+	logi("drm %u: closed", s->id);
+	free(s);
+	return NULL;
+}
+
+// Without a package manager, Android 8.1's media.metrics blocks a DRM release for about 4 s.
+void drm_close(uint32_t id) {
+	drm_session *s = find(id);
+	if (!s) return;
+	drm_session *ending = malloc(sizeof *ending);
+	if (!ending) {
+		logw("drm %u: no memory to close the session", id);
+		return;
+	}
+	*ending = *s;
 	memset(s, 0, sizeof *s);
-	logi("drm %u: closed", id);
+	pthread_t th;
+	if (pthread_create(&th, NULL, end_session, ending) != 0) {
+		end_session(ending);
+		return;
+	}
+	pthread_detach(th);
 }
 
 void drm_close_all(void) {

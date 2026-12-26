@@ -3199,6 +3199,13 @@ upgrade:
   line: Đang cập nhật lên {{.Version}} · {{.Status}}
   percent: '{{.N}}%'
   preparing: Đang chuẩn bị {{.Name}} · {{.Status}}
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: Nguồn USB
+      help: Sạc thiết bị từ cổng USB. Tắt khi đang kết nối với máy tính
 visual:
   aurora: Cực quang
   classic-vu: VU cổ điển

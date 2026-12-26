@@ -3197,6 +3197,13 @@ upgrade:
   line: Bijwerken naar {{.Version}} · {{.Status}}
   percent: '{{.N}}%'
   preparing: '{{.Name}} wordt klaargemaakt · {{.Status}}'
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: USB-voeding
+      help: Laadt apparaten op via de USB-poort. Uit zolang er een computer is aangesloten
 visual:
   aurora: Noorderlicht
   classic-vu: Klassieke VU

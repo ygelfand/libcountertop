@@ -3214,6 +3214,13 @@ upgrade:
   line: Updating to {{.Version}} · {{.Status}}
   percent: '{{.N}}%'
   preparing: Getting {{.Name}} ready · {{.Status}}
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: USB power
+      help: Charges devices from the USB port. Off while a computer is connected
 visual:
   aurora: Aurora
   classic-vu: Classic VU

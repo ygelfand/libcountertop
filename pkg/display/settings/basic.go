@@ -93,6 +93,7 @@ type BasicDependencies struct {
 	Updates     Updates
 	Lock        PinLock
 	HomeKey     HomeKey
+	USBPower    Switch
 	Previews    previews.Kit
 }
 type HomeKey interface {

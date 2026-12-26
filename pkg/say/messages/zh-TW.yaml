@@ -3214,6 +3214,13 @@ upgrade:
   line: 更新至 {{.Version}} · {{.Status}}
   percent: '{{.N}}%'
   preparing: 正在準備 {{.Name}} · {{.Status}}
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: USB 供電
+      help: 從 USB 連接埠為裝置充電。連接電腦時會關閉
 visual:
   aurora: 極光
   classic-vu: 經典 VU

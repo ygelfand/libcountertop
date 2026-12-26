@@ -3200,6 +3200,13 @@ upgrade:
   line: Aggiornamento a {{.Version}} · {{.Status}}
   percent: '{{.N}}%'
   preparing: Preparazione di {{.Name}} · {{.Status}}
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: Alimentazione USB
+      help: Ricarica i dispositivi dalla porta USB. Spenta mentre è collegato un computer
 visual:
   aurora: Aurora
   classic-vu: VU classico

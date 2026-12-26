@@ -3197,6 +3197,13 @@ upgrade:
   line: Update auf {{.Version}} · {{.Status}}
   percent: '{{.N}} %'
   preparing: '{{.Name}} wird vorbereitet · {{.Status}}'
+usb:
+  group:
+    usb: USB
+  setting:
+    power:
+      _: USB-Strom
+      help: Lädt Geräte über den USB-Anschluss. Aus, solange ein Computer verbunden ist
 visual:
   aurora: Polarlicht
   classic-vu: Klassisches VU
