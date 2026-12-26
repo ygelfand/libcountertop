@@ -86,11 +86,11 @@ func (v *View) Layer(
 			shown = gogui.Column(cfg)
 		}
 	}
-	if l.Level && clock.H > 0 {
-		return widgets.Placed(Beside(clock, l.Align, vw), gogui.Column(gogui.ContainerCfg{
+	if row, ok := Beside(clock, l.Align, vw); ok && l.Level {
+		return widgets.Placed(row, gogui.Column(gogui.ContainerCfg{
 			Sizing:  gogui.FillFill,
-			Padding: gogui.NoPadding,
-			HAlign:  gogui.HAlignCenter,
+			Padding: gogui.NewPadding(0, margin, 0, margin),
+			HAlign:  widgets.HAligned(l.Align),
 			VAlign:  gogui.VAlignMiddle,
 			Content: []gogui.View{shown},
 		}))
@@ -103,18 +103,19 @@ func (v *View) Layer(
 		})))
 }
 
-// Beside is a box level with the clock's, as wide as it, on the side of the screen the weather is on.
-func Beside(clock ui.Rect, at schema.Align, vw int) ui.Rect {
-	out := clock
-	switch at {
-	case schema.AlignLeft:
-		out.X = 0
-	case schema.AlignRight:
-		out.X = vw - out.W
-	default:
-		out.X = (vw - out.W) / 2
+// Beside is the clock's row across the screen, unless the clock is on that side of it.
+func Beside(clock ui.Rect, at schema.Align, vw int) (row ui.Rect, ok bool) {
+	return ui.Rect{Y: clock.Y, W: vw, H: clock.H}, clock.H > 0 && side(clock, vw) != at
+}
+
+func side(box ui.Rect, vw int) schema.Align {
+	switch left, right := box.X, vw-box.X-box.W; {
+	case left < right-1:
+		return schema.AlignLeft
+	case right < left-1:
+		return schema.AlignRight
 	}
-	return out
+	return schema.AlignCenter
 }
 
 func (v *View) Sample(
