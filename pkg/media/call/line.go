@@ -2,17 +2,25 @@ package call
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
+	"time"
 
 	esphome "github.com/ygelfand/go-esphome-device"
 
 	discovery "github.com/ygelfand/libcountertop/pkg/network/peer"
 )
 
-const homeCaller = "homeassistant"
+const (
+	homeCaller = "homeassistant"
+	stunAsk    = 2 * time.Second
+)
 
 type line interface {
 	send(ctx context.Context, what string, m envelope) (int, error)
+	stun(ctx context.Context) []string
 }
 
 type peerLine struct {
@@ -23,6 +31,8 @@ type peerLine struct {
 func (l peerLine) send(ctx context.Context, what string, m envelope) (int, error) {
 	return l.c.post(ctx, l.base, what, m)
 }
+
+func (peerLine) stun(context.Context) []string { return nil }
 
 type homeLine struct {
 	home    Home
@@ -43,6 +53,17 @@ func (l homeLine) send(ctx context.Context, what string, m envelope) (int, error
 		return 0, err
 	}
 	return http.StatusOK, nil
+}
+
+func (l homeLine) stun(ctx context.Context) []string {
+	ctx, cancel := context.WithTimeout(ctx, stunAsk)
+	defer cancel()
+	urls, err := l.home.StunServers(ctx)
+	if err != nil {
+		slog.Info("no STUN servers from Home Assistant", "err", err)
+		return nil
+	}
+	return slices.DeleteFunc(urls, func(u string) bool { return !strings.HasPrefix(u, "stun:") })
 }
 
 func (c *Calls) Actions() []*esphome.Action {

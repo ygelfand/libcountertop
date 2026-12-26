@@ -3,6 +3,7 @@ package call
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
 
@@ -13,6 +14,22 @@ import (
 type homeCalls struct {
 	actions []string
 	data    []map[string]string
+	stun    []string
+	refused error
+}
+
+func (h *homeCalls) StunServers(context.Context) ([]string, error) { return h.stun, h.refused }
+
+func TestOnlyStunServersReachTheLink(t *testing.T) {
+	home := &homeCalls{stun: []string{"stun:a.example:3478", "turn:b.example:3478", "nonsense"}}
+	got := homeLine{home: home}.stun(context.Background())
+	if len(got) != 1 || got[0] != "stun:a.example:3478" {
+		t.Errorf("using %v, want only the stun: address", got)
+	}
+	home.refused = errors.New("action not found")
+	if got := (homeLine{home: home}).stun(context.Background()); len(got) != 0 {
+		t.Errorf("an integration without the action gave %v", got)
+	}
 }
 
 func (h *homeCalls) Call(_ context.Context, action string, data map[string]string) error {

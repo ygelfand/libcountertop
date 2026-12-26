@@ -264,7 +264,7 @@ func (c *Calls) Answer() {
 
 func (c *Calls) answer(s *session) {
 	m, own := c.media(s)
-	link, err := rtc.New(m, c.linked(s))
+	link, err := rtc.New(m, c.linked(s), s.line.stun(s.ctx)...)
 	if err != nil {
 		c.fail(s, "link", err)
 		return

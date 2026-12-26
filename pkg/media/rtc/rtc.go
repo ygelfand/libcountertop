@@ -30,6 +30,7 @@ const (
 	disconnectedAfter = 3 * time.Second
 	failedAfter       = 5 * time.Second
 	keepalive         = time.Second
+	stunWait          = 2 * time.Second
 	opusType          = 111
 	h264Type          = 102
 	videoClock        = 90000
@@ -168,23 +169,34 @@ func settings() webrtc.SettingEngine {
 	se.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
 	se.SetNetworkTypes([]webrtc.NetworkType{webrtc.NetworkTypeUDP4})
 	se.SetICETimeouts(disconnectedAfter, failedAfter, keepalive)
+	se.SetSTUNGatherTimeout(stunWait)
 	return se
 }
 
-func New(m Media, report func(webrtc.PeerConnectionState)) (*Link, error) {
-	return NewWithStreamID(m, report, "countertop")
+// New makes a link that also offers the public address the stun servers see, when any are given.
+func New(
+	m Media,
+	report func(webrtc.PeerConnectionState),
+	stun ...string,
+) (*Link, error) {
+	return NewWithStreamID(m, report, "countertop", stun...)
 }
 
 func NewWithStreamID(
 	m Media,
 	report func(webrtc.PeerConnectionState),
 	streamID string,
+	stun ...string,
 ) (*Link, error) {
 	built, err := api()
 	if err != nil {
 		return nil, err
 	}
-	pc, err := built.NewPeerConnection(webrtc.Configuration{})
+	var cfg webrtc.Configuration
+	if len(stun) > 0 {
+		cfg.ICEServers = []webrtc.ICEServer{{URLs: stun}}
+	}
+	pc, err := built.NewPeerConnection(cfg)
 	if err != nil {
 		return nil, err
 	}

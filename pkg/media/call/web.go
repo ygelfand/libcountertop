@@ -47,6 +47,8 @@ func (l webLine) send(_ context.Context, what string, m envelope) (int, error) {
 	}
 }
 
+func (webLine) stun(context.Context) []string { return nil }
+
 type webCalls struct {
 	c     *Calls
 	peers func() []discovery.Peer
