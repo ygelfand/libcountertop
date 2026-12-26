@@ -238,6 +238,22 @@ func (d *Dashboards) rows(slot int) []Setting {
 				return nil
 			},
 		},
+		{
+			Name:     name(slot, "kept"),
+			Kind:     setting.Toggle,
+			Group:    group(slot),
+			Icon:     "mdi:pin-outline",
+			NoEntity: true,
+			Read:     func(c *schema.Dashboards) string { return setting.OnOff(c.Slot(slot).Kept) },
+			Write: func(c *schema.Dashboards, v string) error {
+				on, ok := setting.Boolean(v)
+				if !ok {
+					return fmt.Errorf("keep loaded takes on or off, not %q", v)
+				}
+				edit(c, slot, func(d *schema.CustomDashboard) { d.Kept = on })
+				return nil
+			},
+		},
 	}
 }
 

@@ -89,6 +89,7 @@ func New(o Options) *Dashboards {
 				return err
 			}
 			d.follow()
+			d.rest()
 			return nil
 		},
 	}
@@ -98,7 +99,8 @@ func New(o Options) *Dashboards {
 		o.Running.Listen(func(bool) { d.follow() })
 	}
 	o.Shell.Changed.Listen(func(c shell.Change) {
-		if gone, ok := c.From.(*Dashboard); ok && c.To != c.From {
+		d.rest()
+		if gone, ok := c.From.(*Dashboard); ok && c.To != c.From && !d.kept(gone) {
 			d.close(gone)
 		}
 	})
@@ -186,6 +188,32 @@ func (d *Dashboards) build(slot int, id, icon string, tessera bool) *Dashboard {
 		b.page = d.o.Lovelace.View("custom-"+id, func() string { return d.current(slot).Path() })
 	}
 	return b
+}
+
+// kept is whether a page stays loaded behind the screen after it is left.
+func (d *Dashboards) kept(b *Dashboard) bool {
+	return b.page != nil && d.current(b.slot).Kept
+}
+
+// rest stops kept pages drawing while they are out of sight, and closes a hidden one no longer kept.
+func (d *Dashboards) rest() {
+	d.mu.Lock()
+	list := d.list
+	d.mu.Unlock()
+	for _, b := range list {
+		if b == nil || b.page == nil {
+			continue
+		}
+		seen := d.o.Shell.Visible(b)
+		if d.kept(b) {
+			b.page.SetShown(seen)
+			continue
+		}
+		if !seen && !b.page.Shown() {
+			d.close(b)
+		}
+		b.page.SetShown(true)
+	}
 }
 
 func (d *Dashboards) close(b *Dashboard) {

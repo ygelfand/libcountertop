@@ -1015,6 +1015,9 @@ customdashboards:
     icon:
       _: Symbol
       help: Symbol in Apps und im Dock; Standard verwendet {{.Icon}}
+    kept:
+      _: Geladen lassen
+      help: Das Dashboard bleibt nach dem Verlassen im Hintergrund geöffnet; öffnet schneller, braucht mehr Speicher
     name:
       _: Name
       help: Name der App in Apps und im Dock
