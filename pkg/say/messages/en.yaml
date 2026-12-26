@@ -1730,6 +1730,7 @@ idle:
     _: Start after
     title: Start after
   entity:
+    now_playing_entity: "Now playing media player"
     photo_every: Screen saver next photo every
     photo_fit: Screen saver photo fit
     photo_transition: Screen saver photo transition
@@ -1751,6 +1752,9 @@ idle:
   none: None
   'off': Screen off
   setting:
+    now_playing_entity:
+      _: "Now playing media player"
+      help: "Home Assistant media_player entity to show on the idle screen; leave empty to disable"
     after:
       _: Idle screen after
       help: Inactivity time before the screen saver opens; Never keeps it from opening itself

@@ -1724,6 +1724,7 @@ idle:
     _: Bắt đầu sau
     title: Bắt đầu sau
   entity:
+    now_playing_entity: "Trình phát đang phát"
     photo_every: Màn hình chờ đổi ảnh mỗi
     photo_fit: Cách vừa ảnh màn hình chờ
     photo_transition: Hiệu ứng chuyển ảnh màn hình chờ
@@ -1745,6 +1746,9 @@ idle:
   none: Không
   'off': Tắt màn hình
   setting:
+    now_playing_entity:
+      _: "Trình phát đang phát"
+      help: "Thực thể media_player của Home Assistant hiển thị trên trình bảo vệ màn hình; để trống để tắt"
     after:
       _: Màn hình chờ sau
       help: Thời gian không hoạt động trước khi mở trình bảo vệ màn hình; Không bao giờ thì không tự mở

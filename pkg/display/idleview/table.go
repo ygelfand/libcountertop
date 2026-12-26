@@ -26,6 +26,8 @@ func Faces() []schema.Face { return append([]schema.Face{schema.FaceNone}, clock
 
 func NewTable() *Table {
 	rows := []Setting{
+		setting.Words(Setting{Name: "now_playing_entity", Group: Group, Icon: "mdi:music-note"},
+			255, func(c *schema.Idle) *string { return &c.NowPlayingEntity }),
 		setting.Pick(Setting{Name: "saver", Group: Group, Icon: "mdi:monitor-shimmer"},
 			schema.SaverModes(), func(c *schema.Idle) *schema.SaverMode { return &c.Saver }),
 		setting.Pick(Setting{Name: "after", Group: Group, Icon: "mdi:timer-outline"},

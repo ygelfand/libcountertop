@@ -1724,6 +1724,7 @@ idle:
     _: Starten nach
     title: Starten nach
   entity:
+    now_playing_entity: "Medienplayer für aktuelle Wiedergabe"
     photo_every: Bildschirmschoner nächstes Foto alle
     photo_fit: Bildschirmschoner Fotoanpassung
     photo_transition: Bildschirmschoner Fotoübergang
@@ -1745,6 +1746,9 @@ idle:
   none: Keine
   'off': Bildschirm aus
   setting:
+    now_playing_entity:
+      _: "Medienplayer für aktuelle Wiedergabe"
+      help: "Home-Assistant-Entität media_player für den Bildschirmschoner; leer lassen zum Deaktivieren"
     after:
       _: Bildschirmschoner nach
       help: Inaktivitätszeit, bevor der Bildschirmschoner öffnet; Nie verhindert, dass er sich selbst öffnet

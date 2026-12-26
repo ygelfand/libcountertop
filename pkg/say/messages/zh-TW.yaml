@@ -1730,6 +1730,7 @@ idle:
     _: 延後啟動
     title: 延後啟動
   entity:
+    now_playing_entity: "目前播放的媒體播放器"
     photo_every: 螢幕保護程式換下一張照片間隔
     photo_fit: 螢幕保護程式照片顯示方式
     photo_transition: 螢幕保護程式照片轉場效果
@@ -1751,6 +1752,9 @@ idle:
   none: 無
   'off': 關閉螢幕
   setting:
+    now_playing_entity:
+      _: "目前播放的媒體播放器"
+      help: "在螢幕保護程式顯示的 Home Assistant media_player 實體；留空即可停用"
     after:
       _: 閒置後啟動螢幕保護
       help: 開啟螢幕保護程式前的閒置時間；「永不」表示不會自動開啟

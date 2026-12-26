@@ -1724,6 +1724,7 @@ idle:
     _: Starten na
     title: Starten na
   entity:
+    now_playing_entity: "Mediaspeler voor huidige weergave"
     photo_every: Schermbeveiliging volgende foto elke
     photo_fit: Schermbeveiliging fotopassing
     photo_transition: Schermbeveiliging fotoovergang
@@ -1745,6 +1746,9 @@ idle:
   none: Geen
   'off': Scherm uit
   setting:
+    now_playing_entity:
+      _: "Mediaspeler voor huidige weergave"
+      help: "Home Assistant media_player-entiteit voor de schermbeveiliging; laat leeg om uit te schakelen"
     after:
       _: Schermbeveiliging na
       help: Inactiviteitstijd voor de schermbeveiliging opent; Nooit voorkomt dat hij zelf opent

@@ -262,6 +262,7 @@ func TestRestorePutsEveryEntityBack(t *testing.T) {
 	r := newRig(t)
 	c := schema.DefaultIdle()
 	c.Face = schema.Face("words")
+	c.NowPlayingEntity = "media_player.example"
 	c.Second = schema.IdleVisual{Kind: "orb", Source: schema.SourceSpeaker}
 	r.Restore(c)
 
@@ -279,12 +280,16 @@ func TestRestorePutsEveryEntityBack(t *testing.T) {
 			if e.OnCommand == nil {
 				t.Errorf("%v takes no command", e)
 			}
+		case *esphome.Text:
+			if e.OnCommand == nil || e.Get() != c.NowPlayingEntity {
+				t.Errorf("text entity was not restored")
+			}
 		case *esphome.Button:
 			if e.OnPress == nil {
 				t.Errorf("%v does nothing when pressed", e)
 			}
 		default:
-			t.Errorf("%v is neither a select, a number nor a button", e)
+			t.Errorf("%v is not a supported idle setting entity", e)
 		}
 	}
 }
