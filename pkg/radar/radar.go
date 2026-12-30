@@ -140,6 +140,23 @@ func (r *Radar) Get(req Request) (Map, error, bool) {
 	return r.have, r.problem, matches && (!r.building || r.haveGen != r.gen)
 }
 
+// Rest lets go of every frame but the current one, which is what a reopened
+// radar shows until its next map is loaded.
+func (r *Radar) Rest() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.building || len(r.have.Frames) == 0 {
+		return
+	}
+	current := r.have.Frames[0]
+	for _, f := range r.have.Frames {
+		if !f.At.After(r.have.Now) {
+			current = f
+		}
+	}
+	r.have.Frames = []Frame{current}
+}
+
 func same(a, b Request) bool {
 	if a.Size != b.Size || a.Miles != b.Miles || (a.Center == nil) != (b.Center == nil) {
 		return false

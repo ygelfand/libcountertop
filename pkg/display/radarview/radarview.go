@@ -30,6 +30,10 @@ const (
 	step = 500 * time.Millisecond
 	hold = 1500 * time.Millisecond
 
+	// idle is longer than an app stays open untouched, so it never passes
+	// while the radar is on the screen.
+	idle = shell.AppTimeout + 2*time.Minute
+
 	countyLinesMiles = 300
 )
 
@@ -68,6 +72,7 @@ type Radar struct {
 	drag   [2]float32
 	held   widgets.Drag
 	placed placement
+	rested *time.Timer
 }
 
 type placement struct {
@@ -136,6 +141,7 @@ func (r *Radar) build(w *gogui.Window) gogui.View {
 	}
 	req := radar.Request{Size: image.Pt(vw, vh), Miles: rng.Miles(), Center: target}
 	m, err, ok := r.o.Radar.Get(req)
+	r.awake()
 	r.forget(m)
 	box := ui.Rect{W: vw, H: vh}
 	var layers []gogui.View
@@ -806,6 +812,30 @@ func (r *Radar) behind(m radar.Map, complete bool, size image.Point) (backdrop, 
 	}
 	b := r.back
 	return b, b.img != nil && !b.m.Built.Equal(m.Built) && b.m.View.Size == size
+}
+
+func (r *Radar) awake() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.rested == nil {
+		r.rested = time.AfterFunc(idle, r.rest)
+		return
+	}
+	r.rested.Reset(idle)
+}
+
+func (r *Radar) rest() {
+	r.o.Radar.Rest()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, k := range r.images {
+		gogui.DropImage(k)
+	}
+	r.images = nil
+	if r.back.key != "" {
+		gogui.DropImage(r.back.key)
+	}
+	r.back.m.Frames = nil
 }
 
 func (r *Radar) forget(m radar.Map) {
