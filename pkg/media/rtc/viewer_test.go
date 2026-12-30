@@ -2,10 +2,14 @@ package rtc
 
 import (
 	"context"
+	"net"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/pion/webrtc/v4"
 )
 
 type ear struct {
@@ -151,5 +155,88 @@ func TestTheOfferListsAudioVideoAndDataInThatOrder(t *testing.T) {
 				t.Fatal("SDP must end with a newline")
 			}
 		})
+	}
+}
+
+func onlyIPv6(sdp string) (string, int) {
+	var out []string
+	left := 0
+	for line := range strings.Lines(sdp) {
+		if strings.HasPrefix(line, "a=candidate:") {
+			if !strings.Contains(strings.Fields(line)[4], ":") {
+				continue
+			}
+			left++
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, ""), left
+}
+
+func hasIPv6(t *testing.T) bool {
+	t.Helper()
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.ContainsFunc(addrs, func(a net.Addr) bool {
+		n, ok := a.(*net.IPNet)
+		return ok && n.IP.To4() == nil && n.IP.IsGlobalUnicast()
+	})
+}
+
+func TestAViewerConnectsWhenOnlyIPv6Works(t *testing.T) {
+	if !hasIPv6(t) {
+		t.Skip("this machine has no IPv6 address")
+	}
+	connected := make(chan struct{})
+	var once sync.Once
+	viewer, err := NewViewer(func(Frame) {}, nil, func(s webrtc.PeerConnectionState) {
+		if s == webrtc.PeerConnectionStateConnected {
+			once.Do(func() { close(connected) })
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer viewer.Close()
+	far, err := NewViewer(func(Frame) {}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer far.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	offer, err := viewer.Offer(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	offer, left := onlyIPv6(offer)
+	if left == 0 {
+		t.Fatal("the viewer offered no IPv6 address")
+	}
+	if err := far.pc.SetRemoteDescription(
+		webrtc.SessionDescription{Type: webrtc.SDPTypeOffer, SDP: offer},
+	); err != nil {
+		t.Fatal(err)
+	}
+	reply, err := far.pc.CreateAnswer(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gathered := webrtc.GatheringCompletePromise(far.pc)
+	if err := far.pc.SetLocalDescription(reply); err != nil {
+		t.Fatal(err)
+	}
+	<-gathered
+	answer, _ := onlyIPv6(far.pc.LocalDescription().SDP)
+	if err := viewer.Answered(answer); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-connected:
+	case <-ctx.Done():
+		t.Fatal("the viewer never connected over IPv6")
 	}
 }
