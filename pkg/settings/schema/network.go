@@ -7,6 +7,7 @@ type Network struct {
 	ViaHome bool   `json:"via_home,omitempty"`
 	Address string `json:"address,omitempty"`
 	HomeKey string `json:"home_key,omitempty"`
+	HomeURL string `json:"home_url,omitempty"`
 }
 
 func DefaultNetwork() Network { return Network{Verify: true} }

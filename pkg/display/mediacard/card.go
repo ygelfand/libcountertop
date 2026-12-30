@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -11,6 +12,7 @@ import (
 	esphome "github.com/ygelfand/go-esphome-device"
 
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
+	"github.com/ygelfand/libcountertop/pkg/display/videopage"
 	"github.com/ygelfand/libcountertop/pkg/hook"
 	"github.com/ygelfand/libcountertop/pkg/media/nowplaying"
 	setting "github.com/ygelfand/libcountertop/pkg/settings"
@@ -73,6 +75,26 @@ func (c *Card) change(name, value string) {
 }
 func (c *Card) Page() *Screen  { return c.page }
 func (c *Card) Began(s Source) { c.mu.Lock(); c.begun = s; c.mu.Unlock() }
+
+// Present opens the player over the video page its source replaces.
+func (c *Card) Present(s Source) {
+	if s != c.options.Player.Holder() {
+		return
+	}
+	c.mu.Lock()
+	c.begun = nil
+	c.mu.Unlock()
+	c.start(s, c.beneath())
+}
+
+func (c *Card) beneath() shell.View {
+	for _, v := range slices.Backward(c.options.Shell.Views()) {
+		if _, video := v.(*videopage.Page); !video {
+			return v
+		}
+	}
+	return nil
+}
 
 func (c *Card) Close() { c.mu.Lock(); h := c.held; c.held = nil; c.mu.Unlock(); h.Release() }
 
@@ -173,7 +195,7 @@ func (c *Card) Follow() {
 
 	switch {
 	case begun != nil && begun == src:
-		c.start(src)
+		c.start(src, c.options.Shell.Top())
 
 	case !playing && held.Held() && quiet > gap:
 		slog.Info("the player is done", "quiet", quiet.Round(time.Second))
@@ -203,7 +225,7 @@ func (c *Card) Active() bool {
 	return now.Playing || now.Paused
 }
 
-func (c *Card) start(src Source) {
+func (c *Card) start(src Source, over shell.View) {
 	if c.video() {
 		slog.Info("the player opened", "by", fmt.Sprintf("%T", src), "as", "video")
 		return
@@ -212,7 +234,7 @@ func (c *Card) start(src Source) {
 	if player == config.PlayerNone {
 		return
 	}
-	if !c.hold() {
+	if !c.hold(over) {
 		slog.Info("the player was refused", "by", fmt.Sprintf("%T", src), "as", player)
 		return
 	}
@@ -221,7 +243,7 @@ func (c *Card) start(src Source) {
 
 func (c *Card) open() {
 	if !c.video() {
-		c.hold()
+		c.hold(c.options.Shell.Top())
 	}
 }
 
@@ -250,8 +272,8 @@ func (c *Card) Left(left Source) {
 	left.Stop()
 }
 
-func (c *Card) hold() bool {
-	if p, ok := c.options.Shell.Top().(Presenter); ok && p.Presents() {
+func (c *Card) hold(over shell.View) bool {
+	if p, ok := over.(Presenter); ok && p.Presents() {
 		return true
 	}
 	return c.raise()

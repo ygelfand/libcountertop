@@ -36,6 +36,7 @@ type Player struct {
 	mu      sync.Mutex
 	player  *urlplayer.Player
 	playing *playing
+	stopped func()
 }
 
 type playing struct {
@@ -44,6 +45,7 @@ type playing struct {
 	session string
 	cancel  context.CancelFunc
 	ended   bool
+	at      time.Duration
 }
 
 func NewPlayer(o PlayerOptions) *Player { return &Player{o: o} }
@@ -87,7 +89,7 @@ func (p *Player) play(lib *Library, it Item, from time.Duration) error {
 	}
 	player := p.player
 	ctx, cancel := context.WithCancel(context.Background())
-	now := &playing{lib: lib, item: it, session: session, cancel: cancel}
+	now := &playing{lib: lib, item: it, session: session, cancel: cancel, at: from}
 	p.playing = now
 	p.mu.Unlock()
 	if err := player.Load(media, from, true); err != nil {
@@ -170,6 +172,11 @@ func (p *Player) follow(ctx context.Context, player *urlplayer.Player, now *play
 		_, shown := player.Shown()
 		if shown {
 			seen = true
+			if at := player.Elapsed(); at > 0 {
+				p.mu.Lock()
+				now.at = at
+				p.mu.Unlock()
+			}
 		}
 		if seen && !shown {
 			p.stopReporting(Stopped)
@@ -192,16 +199,24 @@ func (p *Player) stopReporting(st State) {
 	now := p.playing
 	p.playing = nil
 	player := p.player
-	p.mu.Unlock()
 	if now == nil {
+		p.mu.Unlock()
 		return
 	}
+	at := now.at
+	p.mu.Unlock()
 	now.cancel()
-	at := now.item.Duration
-	if !now.ended && player != nil {
-		at = player.Elapsed()
+	if now.ended {
+		at = now.item.Duration
+	} else if player != nil {
+		if live := player.Elapsed(); live > 0 {
+			at = live
+		}
 	}
 	p.report(now, st, at)
+	if p.stopped != nil {
+		p.stopped()
+	}
 	p.changed()
 }
 

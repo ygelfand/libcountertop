@@ -40,3 +40,28 @@ func (s policySettings) Update(change func(*schema.Network)) error {
 	}
 	return errors.New("save failure")
 }
+
+func TestTheHomeAddressIsTidiedOrRefused(t *testing.T) {
+	row := NewTable().MustRow("home_url")
+	for in, want := range map[string]string{
+		"":                              "",
+		" http://ha.example:8123/ ":     "http://ha.example:8123",
+		"ha.example:8123":               "http://ha.example:8123",
+		"https://ha.example/some/place": "https://ha.example/some/place",
+	} {
+		var c schema.Network
+		if err := row.Write(&c, in); err != nil || c.HomeURL != want {
+			t.Errorf("%q saved %q (%v), want %q", in, c.HomeURL, err, want)
+		}
+	}
+	for _, in := range []string{"ftp://ha.example", "http://", "http://ha example"} {
+		c := schema.Network{HomeURL: "http://kept.example"}
+		if err := row.Write(
+			&c,
+			in,
+		); !errors.Is(err, ErrAddress) ||
+			c.HomeURL != "http://kept.example" {
+			t.Errorf("%q: %v, saved %q", in, err, c.HomeURL)
+		}
+	}
+}

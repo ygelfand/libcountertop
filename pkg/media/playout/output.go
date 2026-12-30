@@ -138,9 +138,6 @@ func (o *Output) Play(src playback.Source) {
 	replaced := screen != nil && !pictured && screen.Held()
 	if screen != nil {
 		screen.Say("")
-		if !pictured {
-			screen.Leave()
-		}
 	}
 
 	o.q.Drain()
@@ -149,6 +146,7 @@ func (o *Output) Play(src playback.Source) {
 	o.options.Media().Began(p.card)
 	if replaced {
 		o.options.Media().Present(p.card)
+		screen.Leave()
 	}
 	o.mu.Lock()
 	o.handed = nil

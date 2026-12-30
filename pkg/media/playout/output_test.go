@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -273,9 +274,30 @@ func TestAFailedReadIsReportedToASourceThatTakesFailures(t *testing.T) {
 	}
 }
 
-type heldScreen struct{ fakeScreen }
+type heldScreen struct {
+	fakeScreen
+	presentedAtLeave []int
+}
 
 func (s *heldScreen) Held() bool { return true }
+
+func (s *heldScreen) Leave() {
+	s.presentedAtLeave = append(s.presentedAtLeave, len(testPlayer.presented))
+}
+
+func TestThePlayerIsUpBeforeThePageItReplacesLeaves(t *testing.T) {
+	screen := &heldScreen{}
+	o := newOutput()
+	o.q = &fakeQueue{}
+	o.options.Screen = screen
+	src := &endless{}
+	o.Play(src)
+	left := slices.Clone(screen.presentedAtLeave)
+	o.Stop(src)
+	if !slices.Equal(left, []int{1}) {
+		t.Errorf("the page left with the player presented %v times, want once, after it", left)
+	}
+}
 
 func TestAnAudioTrackThatReplacesTheCastScreenPresentsThePlayer(t *testing.T) {
 	for _, screen := range []Screen{&heldScreen{}, &fakeScreen{}} {

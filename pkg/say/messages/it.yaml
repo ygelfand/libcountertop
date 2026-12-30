@@ -789,8 +789,8 @@ cameras:
       _: Scheda dashboard
       help: Aggiunge una scheda Telecamere alla dashboard quando sono scelte delle telecamere
     url:
-      _: URL di Home Assistant
-      help: Indirizzo di Home Assistant per immagini e flussi delle telecamere; vuoto lo cerca via mDNS
+      _: URL di Home Assistant per le telecamere
+      help: 'Indirizzo di Home Assistant per immagini e flussi delle telecamere; vuoto usa l''URL di Home Assistant del dispositivo'
   why:
     display: Video dal vivo non supportato su questo schermo
     failed: Video dal vivo non disponibile
@@ -2231,6 +2231,9 @@ network:
     home_key:
       _: Chiave casa
       help: Chiave condivisa che i dispositivi vicini devono avere per essere considerati di questa casa
+    home_url:
+      _: URL di Home Assistant
+      help: Indirizzo che questo dispositivo usa per Home Assistant; vuoto lo cerca via mDNS
     verify:
       _: Verifica certificati
       help: Verifica i certificati TLS di download e richieste web del dispositivo

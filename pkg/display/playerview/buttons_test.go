@@ -117,3 +117,26 @@ func TestBiggerScreensKeepEveryButton(t *testing.T) {
 		}
 	}
 }
+
+type stopping struct {
+	quiet
+	stopped *bool
+}
+
+func (s stopping) Stop() { *s.stopped = true }
+
+func TestStopClosesThePlayer(t *testing.T) {
+	s := shell.New()
+	under, player := &shell.Page{Title: "under"}, &shell.Page{Title: "player"}
+	s.Push(under)
+	s.Push(player)
+	stopped := false
+	New(Dependencies{Shell: s, UI: widgets.NewUI(&screenSection{s: schema.DefaultScreen()})}).
+		stop(stopping{stopped: &stopped})
+	if !stopped {
+		t.Error("the source was not stopped")
+	}
+	if s.Top() != under {
+		t.Errorf("%v is on top after stop, want the page under the player", s.Top())
+	}
+}

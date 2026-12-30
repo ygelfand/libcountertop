@@ -7,6 +7,7 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/audio/tone"
 	"github.com/ygelfand/libcountertop/pkg/audio/tones"
+	"github.com/ygelfand/libcountertop/pkg/display/idleview"
 	"github.com/ygelfand/libcountertop/pkg/display/menu"
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
@@ -43,6 +44,33 @@ func (c *pageChimes) heard() []schema.Stream {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return append([]schema.Stream(nil), c.preview...)
+}
+
+func TestALevelIsAlreadyShown(t *testing.T) {
+	page := &shell.Page{}
+	for _, tc := range []struct {
+		name   string
+		top    shell.View
+		stream schema.Stream
+		saver  bool
+		want   bool
+	}{
+		{"sound page", page, schema.StreamAlerts, false, true},
+		{"another page", &shell.Page{}, schema.StreamMedia, true, false},
+		{"nothing open", nil, schema.StreamMedia, true, false},
+		{"media in Tessera's saver", &idleview.View{}, schema.StreamMedia, true, true},
+		{"voice in Tessera's saver", &idleview.View{}, schema.StreamVoice, true, false},
+		{"media in another saver", &idleview.View{}, schema.StreamMedia, false, false},
+	} {
+		if got := Showing(
+			tc.top,
+			page,
+			tc.stream,
+			func() bool { return tc.saver },
+		); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+	}
 }
 
 func TestSoundPageHasEveryStreamAndTheChime(t *testing.T) {

@@ -789,8 +789,8 @@ cameras:
       _: Dashboardtabblad
       help: Voegt een tabblad Camera's toe aan het dashboard als er camera's gekozen zijn
     url:
-      _: Home Assistant-URL
-      help: Adres van Home Assistant voor camerabeelden en streams; leeg zoekt het via mDNS
+      _: 'Home Assistant-URL voor camera''s'
+      help: Adres van Home Assistant voor camerabeelden en streams; leeg gebruikt de Home Assistant-URL van het apparaat
   why:
     display: Live video wordt op dit scherm niet ondersteund
     failed: Live video niet beschikbaar
@@ -2231,6 +2231,9 @@ network:
     home_key:
       _: Huissleutel
       help: Gedeelde sleutel die apparaten in de buurt ook moeten hebben om als dit huis te worden vertrouwd
+    home_url:
+      _: Home Assistant-URL
+      help: Adres waarop dit apparaat Home Assistant bereikt; leeg zoekt het via mDNS
     verify:
       _: Certificaten controleren
       help: Controleert TLS-certificaten bij downloads en webverzoeken van het apparaat

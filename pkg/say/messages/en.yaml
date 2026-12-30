@@ -791,9 +791,9 @@ cameras:
       _: Dashboard tab
       help: Adds a Cameras tab to the dashboard when cameras are picked
     url:
-      _: Home Assistant URL
+      _: Home Assistant URL for cameras
       example: http://homeassistant.local:8123
-      help: Home Assistant address for camera pictures and streams; empty finds it over mDNS
+      help: 'Home Assistant address for camera pictures and streams; empty uses the device''s Home Assistant URL'
   why:
     display: Live video isn't supported on this display
     failed: Live video unavailable
@@ -2237,6 +2237,10 @@ network:
     home_key:
       _: Home key
       help: Shared key nearby devices must also hold to be trusted as this home
+    home_url:
+      _: Home Assistant URL
+      example: http://homeassistant.local:8123
+      help: Address this device uses for Home Assistant; empty finds it over mDNS
     verify:
       _: Verify certificates
       help: Checks TLS certificates on the device's downloads and web requests

@@ -791,9 +791,9 @@ cameras:
       _: 儀表板分頁
       help: 選取攝影機後在儀表板新增「攝影機」分頁
     url:
-      _: Home Assistant URL
+      _: 攝影機的 Home Assistant URL
       example: http://homeassistant.local:8123
-      help: 用於攝影機圖片與串流的 Home Assistant 位址；留空會透過 mDNS 尋找
+      help: 用於攝影機圖片與串流的 Home Assistant 位址；留空則使用裝置的 Home Assistant URL
   why:
     display: 此顯示器不支援即時視訊
     failed: 即時視訊無法使用
@@ -2237,6 +2237,10 @@ network:
     home_key:
       _: 家庭金鑰
       help: 附近裝置也必須持有的共用金鑰，才能信任為此家庭
+    home_url:
+      _: Home Assistant URL
+      example: http://homeassistant.local:8123
+      help: 此裝置連線到 Home Assistant 所用的位址；留空會透過 mDNS 尋找
     verify:
       _: 驗證憑證
       help: 檢查裝置下載與網頁要求的 TLS 憑證

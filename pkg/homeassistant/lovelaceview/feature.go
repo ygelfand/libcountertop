@@ -33,6 +33,7 @@ const (
 type FeatureOptions struct {
 	Settings   storage.Section[schema.Lovelace]
 	Controller *homeassistant.Controller
+	Site       *homeassistant.Site
 	Engine     *engine.Host
 	Node       func() string
 	Redraw     func()
@@ -49,11 +50,12 @@ type Feature struct {
 
 	Listed hook.Hook[struct{}]
 
-	mu     sync.Mutex
-	custom map[string]*View
-	list   homeassistant.Dashboards
-	denied bool
-	ready  bool
+	mu         sync.Mutex
+	custom     map[string]*View
+	list       homeassistant.Dashboards
+	denied     bool
+	ready      bool
+	signedInAt string
 }
 
 func New(o FeatureOptions) *Feature {
@@ -117,6 +119,7 @@ func Build(
 	f := New(FeatureOptions{
 		Settings:   settings,
 		Controller: p.Controller,
+		Site:       p.HomeSite,
 		Engine:     host,
 		Node:       node,
 		Redraw:     p.Redraw,
@@ -273,7 +276,28 @@ func (f *Feature) token(ctx context.Context) (Token, error) {
 	if err != nil {
 		return Token{}, err
 	}
-	return Token{URL: t.URL, Access: t.Access, Expires: t.Expires}, nil
+	at := f.o.Site.Configured()
+	f.mu.Lock()
+	f.signedInAt = at
+	f.mu.Unlock()
+	if at == "" {
+		at = t.URL
+	}
+	return Token{URL: at, Access: t.Access, Expires: t.Expires}, nil
+}
+
+// Moved starts the open pages over when the configured address is no longer the one they signed in on.
+func (f *Feature) Moved() {
+	at := f.o.Site.Configured()
+	f.mu.Lock()
+	moved := f.signedInAt != at
+	f.mu.Unlock()
+	if !moved {
+		return
+	}
+	for _, v := range f.all() {
+		v.Restart()
+	}
 }
 
 func (f *Feature) store(s Setting, v string) error {

@@ -14,6 +14,7 @@ type Context struct {
 	Site       string
 	StateDir   string
 	Controller *homeassistant.Controller
+	HomeSite   *homeassistant.Site
 	States     *states.States
 	Settings   *setting.Registry
 	Redraw     func()

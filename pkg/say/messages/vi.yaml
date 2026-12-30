@@ -789,8 +789,8 @@ cameras:
       _: Tab bảng điều khiển
       help: Thêm thẻ Camera vào bảng điều khiển khi đã chọn camera
     url:
-      _: URL Home Assistant
-      help: Địa chỉ Home Assistant cho ảnh và luồng camera; để trống thì tìm qua mDNS
+      _: URL Home Assistant cho camera
+      help: Địa chỉ Home Assistant cho ảnh và luồng camera; để trống thì dùng URL Home Assistant của thiết bị
   why:
     display: Màn hình này không hỗ trợ video trực tiếp
     failed: Video trực tiếp không khả dụng
@@ -2231,6 +2231,9 @@ network:
     home_key:
       _: Khóa nhà
       help: Khóa chung mà các thiết bị gần đó phải có để được tin là cùng nhà
+    home_url:
+      _: URL Home Assistant
+      help: Địa chỉ thiết bị này dùng cho Home Assistant; để trống thì tìm qua mDNS
     verify:
       _: Xác minh chứng chỉ
       help: Kiểm tra chứng chỉ TLS khi thiết bị tải về và gửi yêu cầu web

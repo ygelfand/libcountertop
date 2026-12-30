@@ -8,6 +8,7 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/audio/tone"
 
+	"github.com/ygelfand/libcountertop/pkg/display/idleview"
 	"github.com/ygelfand/libcountertop/pkg/display/menu"
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/say"
@@ -38,6 +39,15 @@ type PageOptions struct {
 	Media     *setting.Controls[schema.Media]
 	Outputs   Rows
 	Push      func(shell.View)
+}
+
+// Showing reports whether the sound page, or for media Tessera's screensaver, already shows a stream's level.
+func Showing(top, page shell.View, s schema.Stream, saver func() bool) bool {
+	if top == page {
+		return true
+	}
+	_, idle := top.(*idleview.View)
+	return idle && s == schema.StreamMedia && saver()
 }
 
 type Rows func() ([]menu.Row, []func(int))

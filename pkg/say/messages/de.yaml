@@ -789,8 +789,8 @@ cameras:
       _: Dashboard-Tab
       help: Fügt dem Dashboard einen Kameras-Tab hinzu, wenn Kameras ausgewählt sind
     url:
-      _: Home-Assistant-URL
-      help: Home-Assistant-Adresse für Kamerabilder und Streams; leer sucht sie per mDNS
+      _: Home-Assistant-URL für Kameras
+      help: Home-Assistant-Adresse für Kamerabilder und Streams; leer nutzt die Home-Assistant-URL des Geräts
   why:
     display: Live-Video wird auf diesem Display nicht unterstützt
     failed: Live-Video nicht verfügbar
@@ -2231,6 +2231,9 @@ network:
     home_key:
       _: Hausschlüssel
       help: Gemeinsamer Schlüssel, den Geräte in der Nähe ebenfalls haben müssen, um als dieses Zuhause zu gelten
+    home_url:
+      _: Home-Assistant-URL
+      help: Adresse, unter der dieses Gerät Home Assistant erreicht; leer sucht sie per mDNS
     verify:
       _: Zertifikate prüfen
       help: Prüft TLS-Zertifikate bei Downloads und Webanfragen des Geräts

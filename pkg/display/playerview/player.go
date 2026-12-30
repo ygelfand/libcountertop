@@ -222,7 +222,7 @@ func (p *Renderer) transport(now nowplaying.Now, l look) gogui.View {
 	if p.remote() {
 		buttons = []control{
 			middle,
-			{glyph: gogui.IconStop, do: nowplaying.Controller.Stop, need: nowplaying.CanStop},
+			{glyph: gogui.IconStop, do: p.stop, need: nowplaying.CanStop},
 		}
 	}
 	small := l.unit < smallUnit
@@ -347,7 +347,7 @@ func (p *Renderer) extras(now nowplaying.Now, l look, size buttonSize) extras {
 	}
 	if now.Can.Has(nowplaying.CanStop) && !p.remote() {
 		e.stop.View = p.round("player-stop", gogui.IconStop, st, size, gogui.ColorTransparent,
-			func() { p.options.Player.Transport().Stop() })
+			func() { p.stop(p.options.Player.Transport()) })
 	}
 	toggle := func(id, name string, on bool, do func()) gogui.View {
 		lit := mdi
@@ -441,3 +441,8 @@ func (p *Renderer) round(
 }
 
 const PriorityMini = 5
+
+func (p *Renderer) stop(c nowplaying.Controller) {
+	p.options.Shell.Pop()
+	c.Stop()
+}

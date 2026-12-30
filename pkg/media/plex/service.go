@@ -89,6 +89,7 @@ type shelf[T any] struct {
 func New(o Options) *Service {
 	s := &Service{o: o}
 	s.player = NewPlayer(o.Player)
+	s.player.stopped = s.outdate
 	s.clear()
 	return s
 }
@@ -754,31 +755,30 @@ func (s *Service) SetWatched(it Item, watched bool) error {
 	if err := lib.SetWatched(ctx, it, watched); err != nil {
 		return err
 	}
+	s.outdate()
+	return nil
+}
+
+func (s *Service) outdate() {
 	s.mu.Lock()
 	if !s.home.busy {
 		s.home.at = time.Time{}
 	}
-	for _, sh := range s.rows {
-		if !sh.busy {
-			sh.at = time.Time{}
-		}
-	}
-	for _, sh := range s.pages {
-		if !sh.busy {
-			sh.at = time.Time{}
-		}
-	}
-	for _, sh := range s.children {
-		if !sh.busy {
-			sh.at = time.Time{}
-		}
-	}
-	if sh := s.details[it.RatingKey]; sh != nil && !sh.busy {
-		sh.at = time.Time{}
-	}
+	outdated(s.rows)
+	outdated(s.pages)
+	outdated(s.seen)
+	outdated(s.children)
+	outdated(s.details)
 	s.mu.Unlock()
 	s.redraw()
-	return nil
+}
+
+func outdated[K comparable, T any](m map[K]*shelf[T]) {
+	for _, sh := range m {
+		if !sh.busy {
+			sh.at = time.Time{}
+		}
+	}
 }
 
 func (s *Service) SetSubtitle(it Item, sub Subtitle) error {

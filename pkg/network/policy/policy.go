@@ -1,9 +1,12 @@
 package policy
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"slices"
+	"strings"
 	"sync"
 
 	esphome "github.com/ygelfand/go-esphome-device"
@@ -24,9 +27,42 @@ type (
 
 const Group setting.Group = "Network"
 
-const keyMost = 256
+const (
+	keyMost = 256
+	urlMost = 255
+)
+
+var ErrAddress = errors.New("an address looks like http://homeassistant.local:8123")
+
+func address(v string) (string, error) {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return "", nil
+	}
+	if !strings.Contains(v, "://") {
+		v = "http://" + v
+	}
+	u, err := url.Parse(v)
+	if err != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return "", ErrAddress
+	}
+	return strings.TrimRight(v, "/"), nil
+}
 
 func NewTable() *Table {
+	homeURL := setting.Words(
+		Setting{Name: "home_url", Group: Group, Icon: "mdi:home-assistant"},
+		urlMost,
+		func(c *schema.Network) *string { return &c.HomeURL },
+	)
+	write := homeURL.Write
+	homeURL.Write = func(c *schema.Network, v string) error {
+		at, err := address(v)
+		if err != nil {
+			return err
+		}
+		return write(c, at)
+	}
 	home := setting.Words(
 		Setting{Name: "home_key", Group: Group, Icon: "mdi:home-lock"},
 		keyMost,
@@ -40,6 +76,7 @@ func NewTable() *Table {
 		setting.Flag(Setting{
 			Name: "via_home", Group: Group, Icon: "mdi:home-import-outline",
 		}, func(c *schema.Network) *bool { return &c.ViaHome }),
+		homeURL,
 		home,
 	}, setting.Messages{Text: say.T, Missing: say.Missing})
 }
@@ -98,6 +135,12 @@ func (p *Policy) route() {
 
 func (p *Policy) SetHomeKey(key string) error {
 	return p.save(p.knobs.Table.MustRow("home_key"), key)
+}
+
+func (p *Policy) SetHomeURL(at string) {
+	if err := p.save(p.knobs.Table.MustRow("home_url"), at); err != nil {
+		slog.Error("saving the Home Assistant address failed", "err", err)
+	}
 }
 
 func (p *Policy) SetVerify(verify bool) {

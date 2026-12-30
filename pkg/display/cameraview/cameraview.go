@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -287,7 +288,7 @@ func (c *Cameras) fetch(ctx context.Context, wanted []string) {
 		ids = append(ids, id)
 	}
 	c.mu.Unlock()
-	base := c.o.Site.URL()
+	base := c.site()
 	var g errgroup.Group
 	g.SetLimit(fetchAtMost)
 	for _, id := range ids {
@@ -588,7 +589,7 @@ func (c *Cameras) Picture(ctx context.Context, entity string, w, h int) (*image.
 	if !ok || cam.Picture == "" {
 		return nil, errNoPicture
 	}
-	return snapshot(ctx, c.o.Client, c.o.Site.URL(), cam.Picture, w, h)
+	return snapshot(ctx, c.o.Client, c.site(), cam.Picture, w, h)
 }
 
 func (c *Cameras) Watch(entity string) bool {
@@ -715,7 +716,7 @@ func (c *Cameras) pictures(ctx context.Context, id string) {
 		c.mu.Lock()
 		size := c.screen
 		c.mu.Unlock()
-		err := stream(ctx, c.o.Client, c.o.Site.URL(), cam.Picture, size.X, size.Y,
+		err := stream(ctx, c.o.Client, c.site(), cam.Picture, size.X, size.Y,
 			func(img *image.RGBA) { c.showLive(id, img) })
 		if ctx.Err() != nil {
 			return
@@ -725,7 +726,7 @@ func (c *Cameras) pictures(ctx context.Context, id string) {
 		if img, err := snapshot(
 			snap,
 			c.o.Client,
-			c.o.Site.URL(),
+			c.site(),
 			cam.Picture,
 			size.X,
 			size.Y,
@@ -1017,12 +1018,19 @@ func enlarge(w, h, vw, vh int) (float32, float32) {
 	return sw, sh
 }
 
+func (c *Cameras) site() string {
+	if u := strings.TrimRight(strings.TrimSpace(c.o.Settings.Read().URL), "/"); u != "" {
+		return u
+	}
+	return c.o.Site.URL()
+}
+
 func (c *Cameras) emptyNote() string {
 	c.mu.Lock()
 	err, listed := c.listErr, c.list != nil
 	c.mu.Unlock()
 	switch {
-	case c.o.Site.URL() == "":
+	case c.site() == "":
 		return say.T("cameras.nosite")
 	case err != nil:
 		return say.T("cameras.failed")

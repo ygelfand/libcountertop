@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
+	"github.com/ygelfand/libcountertop/pkg/display/videopage"
 	"github.com/ygelfand/libcountertop/pkg/media/nowplaying"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
@@ -101,6 +102,54 @@ func TestAudioStartOpensThePlayerOverTheIdleScreen(t *testing.T) {
 
 	if stack.Top() != card.Page() {
 		t.Fatalf("the idle screen kept the top, the player is %T", stack.Top())
+	}
+}
+
+type presenting struct{}
+
+func (presenting) Covers() bool   { return true }
+func (presenting) Presents() bool { return true }
+
+func TestThePlayerTakesOverFromAVideoPage(t *testing.T) {
+	cases := []struct {
+		name   string
+		player schema.PlayerStart
+		under  shell.View
+		card   bool
+	}{
+		{"nothing beneath", schema.PlayerFull, nil, true},
+		{"the idle screen beneath", schema.PlayerFull, asleep{}, true},
+		{"an app that shows what plays beneath", schema.PlayerFull, presenting{}, false},
+		{"a player set not to open", schema.PlayerNone, nil, false},
+	}
+	for _, tc := range cases {
+		stack := shell.New()
+		t.Cleanup(stack.Close)
+		if tc.under != nil {
+			stack.Hold(tc.under)
+		}
+		src := &testSource{now: nowplaying.Now{Playing: true}}
+		page := videopage.New(nil, videopage.Dependencies{Shell: stack})
+		page.Show()
+		card := New(Dependencies{
+			Player: testPlayer{src},
+			Idle:   testIdle{},
+			Media:  testMedia{tc.player},
+			Shell:  stack,
+		})
+		card.Began(src)
+		card.Present(src)
+		want := shell.View(page)
+		if tc.card {
+			want = card.Page()
+		}
+		if stack.Top() != want {
+			t.Errorf("%s: %T is on top, want %T", tc.name, stack.Top(), want)
+		}
+		card.Follow()
+		if stack.Top() != want {
+			t.Errorf("%s: the next look put %T on top, want %T", tc.name, stack.Top(), want)
+		}
 	}
 }
 

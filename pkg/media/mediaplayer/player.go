@@ -39,7 +39,9 @@ type Options[P Speaker] struct {
 
 type Player[P Speaker] struct {
 	Begun hook.Hook[nowplaying.Source]
-	Shown hook.Hook[nowplaying.Now]
+	// Presented fires while the video page its source replaces is still up.
+	Presented hook.Hook[nowplaying.Source]
+	Shown     hook.Hook[nowplaying.Now]
 
 	mp     *esphome.MediaPlayer
 	title  *esphome.TextSensor
@@ -252,7 +254,7 @@ func (p *Player[P]) presents(s nowplaying.Source) bool {
 	return s != nowplaying.Source(p.queue) || len(p.stream.Noise()) == 0
 }
 
-func (p *Player[P]) Present(s nowplaying.Source) { p.Begun.Emit(s) }
+func (p *Player[P]) Present(s nowplaying.Source) { p.Presented.Emit(s) }
 
 func (p *Player[P]) Ended(s nowplaying.Source) { p.owner.End(s) }
 
