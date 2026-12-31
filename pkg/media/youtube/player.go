@@ -10,6 +10,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/nowplaying"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	"github.com/ygelfand/libcountertop/pkg/media/sponsorblock"
+	"github.com/ygelfand/libcountertop/pkg/media/subtitles"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
 
@@ -47,6 +48,8 @@ type Player struct {
 	index   int
 	related []Video
 	more    func(context.Context) []Video
+
+	captions subtitles.Captions
 }
 
 type source struct {
@@ -64,7 +67,11 @@ var (
 )
 
 func NewPlayer(ctx context.Context, o PlayerOptions) *Player {
-	return &Player{o: o, ctx: ctx}
+	p := &Player{o: o, ctx: ctx}
+	p.captions.Read = o.Resolver.cues
+	p.captions.Wanted = p.captionLanguage
+	p.captions.Changed = p.recaptioned
+	return p
 }
 
 func (p *Player) Play(list []Video, index int) {
@@ -86,6 +93,7 @@ func (p *Player) Stop() {
 	p.mu.Lock()
 	p.list, p.index, p.related, p.more = nil, 0, nil, nil
 	p.mu.Unlock()
+	p.captions.Start("")
 	p.changed()
 }
 
@@ -214,6 +222,7 @@ func (p *Player) reopen(v Video, at time.Duration, held bool, reports *watch) {
 		if held {
 			p.o.Output.Pause(s)
 		}
+		p.caption(s)
 		p.changed()
 		safe.Go("youtube watch reports", func() { p.reporting(s) })
 		p.relate(ctx, s)

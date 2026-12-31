@@ -2956,6 +2956,7 @@ style:
   terminal: Terminal
   title: Style
 subtitles:
+  auto: auto-generated
   closed: Closed captions
   none: No subtitles
   off: Off

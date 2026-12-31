@@ -18,6 +18,8 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/fetch"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
+	"github.com/ygelfand/libcountertop/pkg/media/subtitles"
+	"github.com/ygelfand/libcountertop/pkg/say"
 )
 
 const (
@@ -80,6 +82,9 @@ type watched struct {
 			URL string `json:"baseUrl"`
 		} `json:"videostatsWatchtimeUrl"`
 	} `json:"playbackTracking"`
+	Captions struct {
+		List captionList `json:"playerCaptionsTracklistRenderer"`
+	} `json:"captions"`
 }
 
 type Info struct {
@@ -88,6 +93,7 @@ type Info struct {
 	Author    string
 	Duration  time.Duration
 	Thumbnail string
+	Captions  []subtitles.Track
 
 	Codec string
 }
@@ -419,6 +425,7 @@ func infoOf(id string, w watched) Info {
 		Title:    d.Title,
 		Author:   d.Author,
 		Duration: time.Duration(d.Length) * time.Second,
+		Captions: w.Captions.List.tracks(say.Chosen(), say.English.String()),
 	}
 	if thumbs := d.Thumbnail.Thumbnails; len(thumbs) > 0 {
 		t.Thumbnail = thumbs[len(thumbs)-1].URL

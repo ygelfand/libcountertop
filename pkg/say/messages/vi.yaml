@@ -2941,6 +2941,7 @@ style:
   terminal: Terminal
   title: Kiểu
 subtitles:
+  auto: tạo tự động
   closed: Phụ đề (CC)
   none: Không có phụ đề
   off: Tắt

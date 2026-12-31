@@ -157,7 +157,7 @@ func TestNamesTellTracksApart(t *testing.T) {
 	got := Names([]Track{
 		{Lang: "eng"}, {Lang: "en", Label: "SDH"}, {Lang: "vie"}, {Lang: "vi"}, {Label: "CC"},
 	}, func(code string) string { return strings.ToUpper(Language(code)) })
-	want := []string{"EN 1", "EN · SDH", "VI 1", "VI 2", "CC"}
+	want := []string{"EN", "EN · SDH", "VI 1", "VI 2", "CC"}
 	for i := range want {
 		if got[i] != want[i] {
 			t.Fatalf("names %q, want %q", got, want)
@@ -363,5 +363,41 @@ func TestBroadcastCaptionsDecodeInPictureOrder(t *testing.T) {
 			heard[0].Start,
 			eoc,
 		)
+	}
+}
+
+func TestAPickedLanguageCarriesToTheNextVideoUntilTurnedOff(t *testing.T) {
+	c := &Captions{Read: func(context.Context, Track) ([]Cue, error) {
+		return []Cue{{End: time.Second, Text: "hi"}}, nil
+	}}
+	c.Wanted = func() []string {
+		if l := c.Picked(); l != "" {
+			return []string{l}
+		}
+		return nil
+	}
+	tracks := []Track{{URL: "a", Lang: "fr"}, {URL: "b", Lang: "en-US"}}
+	play := func(key string, tracks []Track) int {
+		c.Start(key)
+		c.Offer(key, tracks)
+		_, chosen, _ := c.State(key)
+		return chosen
+	}
+	if got := play("1", tracks); got != -1 {
+		t.Fatalf("captions came on by themselves: %d", got)
+	}
+	c.Choose("1", 1)
+	if got := play("2", tracks); got != 1 {
+		t.Errorf("next video shows %d, want the picked language", got)
+	}
+	if got := play("3", tracks[:1]); got != -1 {
+		t.Errorf("a video without that language shows %d", got)
+	}
+	if got := play("4", tracks); got != 1 {
+		t.Errorf("the language did not come back: %d", got)
+	}
+	c.Choose("4", -1)
+	if got := play("5", tracks); got != -1 {
+		t.Errorf("captions came back after being turned off: %d", got)
 	}
 }

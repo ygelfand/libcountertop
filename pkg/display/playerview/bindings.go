@@ -53,7 +53,8 @@ type Renderer struct {
 	guide   guiding
 	large   largeCover
 
-	captionTimer captionTimer
+	captionTimer  captionTimer
+	captionChoice captionChoice
 }
 
 func New(o Dependencies) *Renderer { return &Renderer{options: o, kit: o.UI.Toolkit} }

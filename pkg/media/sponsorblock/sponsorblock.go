@@ -1,6 +1,7 @@
 package sponsorblock
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -144,7 +145,7 @@ func finite(f float64) bool { return !math.IsNaN(f) && !math.IsInf(f, 0) }
 func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
 
 func merged(in []Segment) []Segment {
-	slices.SortFunc(in, func(a, b Segment) int { return int(a.From - b.From) })
+	slices.SortFunc(in, func(a, b Segment) int { return cmp.Compare(a.From, b.From) })
 
 	var out []Segment
 	for _, s := range in {

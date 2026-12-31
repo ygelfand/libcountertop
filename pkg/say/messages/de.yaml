@@ -2939,6 +2939,7 @@ style:
   terminal: Terminal
   title: Stil
 subtitles:
+  auto: automatisch erzeugt
   closed: Untertitel (CC)
   none: Keine Untertitel
   off: Aus

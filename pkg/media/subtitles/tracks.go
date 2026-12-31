@@ -45,7 +45,9 @@ func Sort(found []Track, wanted []string, most int) []Track {
 func Names(tracks []Track, language func(code string) string) []string {
 	count := map[string]int{}
 	for _, t := range tracks {
-		count[Language(t.Lang)]++
+		if t.Label == "" {
+			count[Language(t.Lang)]++
+		}
 	}
 	seen := map[string]int{}
 	out := make([]string, len(tracks))

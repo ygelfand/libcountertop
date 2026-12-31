@@ -108,6 +108,9 @@ func (pv *Renderer) Video(w *gogui.Window, p *videoplayer.Page) gogui.View {
 		}
 	}
 	layers = append(layers, pv.popups(w, look.Controls)...)
+	if v := pv.captionPicker(w, p, look); v != nil {
+		layers = append(layers, v)
+	}
 
 	cfg := full
 	cfg.ID = "video"
@@ -589,7 +592,7 @@ func (pv *Renderer) videoTransport(
 			pv.options.Shell.Remove(p)
 		}})
 	}
-	if cc, ok := captionControl(c); ok {
+	if cc, ok := pv.captionControl(c); ok {
 		shown = append(shown, cc)
 	}
 	if pv.shrinks(p) {

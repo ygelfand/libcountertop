@@ -2955,6 +2955,7 @@ style:
   terminal: 終端機
   title: 風格
 subtitles:
+  auto: 自動產生
   closed: 隱藏式字幕
   none: 沒有字幕
   off: 關閉

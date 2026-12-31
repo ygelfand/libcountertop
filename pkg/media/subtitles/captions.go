@@ -36,6 +36,7 @@ type Captions struct {
 	failed bool
 	turn   int
 	off    bool
+	asked  string
 	given  given
 }
 
@@ -64,7 +65,24 @@ func (c *Captions) Start(key string) {
 	c.turn++
 }
 
+// Picked is the language the viewer last chose, empty until they choose one.
+func (c *Captions) Picked() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.asked
+}
+
 func (c *Captions) Offer(key string, tracks []Track) {
+	var wanted []string
+	if c.Wanted != nil {
+		wanted = c.Wanted()
+	}
+	first := slices.IndexFunc(tracks, func(t Track) bool {
+		return !t.InVideo() && slices.ContainsFunc(
+			wanted,
+			func(w string) bool { return Language(w) == Language(t.Lang) },
+		)
+	})
 	c.mu.Lock()
 	if c.key != key {
 		c.mu.Unlock()
@@ -83,14 +101,10 @@ func (c *Captions) Offer(key string, tracks []Track) {
 			c.turn++
 		}
 	}
-	auto := c.Wanted != nil && c.chosen < 0 && !c.off && len(tracks) > 0 && !tracks[0].InVideo() &&
-		slices.ContainsFunc(
-			c.Wanted(),
-			func(w string) bool { return Language(w) == Language(tracks[0].Lang) },
-		)
+	auto := c.chosen < 0 && !c.off && first >= 0
 	c.mu.Unlock()
 	if auto {
-		c.choose(key, 0, false)
+		c.choose(key, first, false)
 		return
 	}
 	c.changed()
@@ -140,6 +154,9 @@ func (c *Captions) choose(key string, i int, asked bool) {
 	var track Track
 	if i >= 0 {
 		track = c.tracks[i]
+		if asked {
+			c.asked = Language(track.Lang)
+		}
 	}
 	read := c.Read
 	c.mu.Unlock()

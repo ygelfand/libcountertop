@@ -1,6 +1,7 @@
 package subtitles
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
@@ -34,7 +35,7 @@ func (b *Broadcast) Frame(at time.Duration, units [][]byte) {
 	); err == nil &&
 		len(field1) > 0 {
 		i, _ := slices.BinarySearchFunc(b.held, at, func(f fieldPairs, t time.Duration) int {
-			return int(f.at - t)
+			return cmp.Compare(f.at, t)
 		})
 		b.held = slices.Insert(b.held, i, fieldPairs{at: at, pairs: field1})
 	}
