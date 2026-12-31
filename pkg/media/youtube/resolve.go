@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/fetch"
@@ -119,6 +120,7 @@ func chunkFor(f *format) int64 {
 type Resolver struct {
 	http     *http.Client
 	target   func() playback.Target
+	mu       sync.Mutex
 	visitor  *Visitor
 	Resample func(from int) func(stereo []int16) []int16
 	Profile  func() *Visitor
@@ -178,12 +180,33 @@ func (r *Resolver) viewer() *Visitor {
 			return v
 		}
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return r.visitor
 }
 
 func (r *Resolver) watch(ctx context.Context, id string) (watched, error) {
+	return r.watchAs(ctx, id, r.viewer())
+}
+
+// fresh swaps the resolver's own visitor for a new one and returns it. A
+// visitor that has been in use for hours can get stream addresses whose
+// ranges past the start are refused with 403, and renewing with the same
+// visitor gets the same refusal. A profile's visitor is kept: the new one
+// only serves the renewed address.
+func (r *Resolver) fresh() *Visitor {
+	v := NewVisitor("", nil)
+	if r.Profile != nil && r.Profile() != nil {
+		return v
+	}
+	r.mu.Lock()
+	r.visitor = v
+	r.mu.Unlock()
+	return v
+}
+
+func (r *Resolver) watchAs(ctx context.Context, id string, v *Visitor) (watched, error) {
 	started := time.Now()
-	v := r.viewer()
 	w, raw, err := r.vision(ctx, id, v.ID())
 	if err == nil && w.Playability.Status != "OK" && v.ID() == "" {
 		v.learn(raw)
@@ -378,7 +401,7 @@ func (r *Resolver) open(
 		ahead,
 	)
 	renew := func(ctx context.Context) (string, error) {
-		fresh, err := r.watch(ctx, id)
+		fresh, err := r.watchAs(ctx, id, r.fresh())
 		if err != nil {
 			return "", err
 		}
