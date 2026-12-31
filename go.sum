@@ -306,6 +306,8 @@ github.com/ygelfand/go-esphome-device v0.0.25 h1:EXvIBEmn5ds1wMl62yhzt9aAY3h33rp
 github.com/ygelfand/go-esphome-device v0.0.25/go.mod h1:wCDvFZ4VYe1sq+pOQz7NhbELA1HwvcNrCxdle+hjZcs=
 github.com/ygelfand/plexgo v0.31.8 h1:I0yFIyQoTKgXYqMN2QcEDie2lNgbLQKJaJUCYiYSKy8=
 github.com/ygelfand/plexgo v0.31.8/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
+github.com/ygelfand/plexgo v0.31.9 h1:aoeFBTyHbZNqxzkHeKLsWLlrmZyqo4RCoSxsVKpV1FY=
+github.com/ygelfand/plexgo v0.31.9/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f h1:am3mVXsua7qzoNwvd1UYBZf7EIx8ZkhPeCLw1DqlAiY=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f/go.mod h1:jvxG4yqkSOqNZ2CjC6cbD8uM0upQmt9yntM+2lu5WTY=
 github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=
