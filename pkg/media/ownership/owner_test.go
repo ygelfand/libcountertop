@@ -39,6 +39,34 @@ func TestAnotherPlaybackDisplacesTheOnePlaying(t *testing.T) {
 	}
 }
 
+func TestAReleasedPlaybackIsNotDisplacedByTheNext(t *testing.T) {
+	o := New(playback)
+	first, second := &source{on: &output{}}, &source{on: &output{}}
+	o.Begin(first)
+	o.Release(first)
+	if displaced, fresh := o.Begin(second); !fresh || len(displaced) != 0 {
+		t.Fatalf("fresh %v, displaced %v after the first was released", fresh, displaced)
+	}
+}
+
+func TestAReleasedPlaybackStaysTheSessionUntilItEnds(t *testing.T) {
+	o := New(playback)
+	on := &output{}
+	track := &source{on: on}
+	o.Begin(track)
+	o.Release(track)
+	if _, fresh := o.Begin(&source{on: on}); fresh {
+		t.Fatal("the next track after a gap began a new session")
+	}
+	next := &source{on: on}
+	o.Begin(next)
+	o.Release(next)
+	o.End(next)
+	if _, fresh := o.Begin(next); !fresh {
+		t.Fatal("a playback that ended was still the session")
+	}
+}
+
 func TestTheNextTrackOfOnePlaybackDisplacesNothing(t *testing.T) {
 	o := New(playback)
 	on := &output{}

@@ -1,6 +1,7 @@
 https://github.com/FDH2/UxPlay dcbeb07
 lib/ with playfair/, fairplay_v2/, llhttp/ and mdnsd/; lib/dns_sd/ and the GStreamer renderers left out
 mdnsd/dnssd_mdnsd.c names the mDNS host from the AirPlay name and hardware address, not gethostname()
+mdnsd/mdnsd.c finds no IPv6 address below Android API 24, which has no getifaddrs()
 dnssd.c gives each device its own pi (AIRPLAY_PI's last group replaced by the hardware address), used by mdnsd and /info
 raop.c calls conn_destroy for every connection except the local HLS ones
 raop_rtp_mirror.c calls video_set_codec_and_size on every codec header, not only the first

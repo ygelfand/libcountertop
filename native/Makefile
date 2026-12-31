@@ -16,6 +16,7 @@ SURFACE_LIBS := gui utils binder ui
 CAMERA_SOURCES := $(CAMERA)/camera.c $(CAMERA)/turn.c $(CAMERA)/cam2.c $(if $(filter 25,$(API)),$(STUBS)/camera/intake.o,$(CAMERA)/intake_ndk.c)
 NDK_BIN := $(NDK)/toolchains/llvm/prebuilt/$(NDK_HOST)/bin
 NDK_CXX := $(NDK_BIN)/armv7a-linux-androideabi$(API)-clang++
+FIREOS5_CC :=$(NDK_BIN)/armv7a-linux-androideabi22-clang
 ASR_BIN ?= $(OUT)/$(PREFIX)-asr
 ASR := $(NATIVE)/asr
 PIEASR := $(ASR)/third_party/pieasr
@@ -67,19 +68,19 @@ asr: check-ndk
 
 pryon: check-ndk
 	@mkdir -p $(dir $(PRYON_BIN))
-	$(NDK_CC) $(FLAGS) -o $(PRYON_BIN) $(NATIVE)/pryon/pryon.c -s -ldl
+	$(FIREOS5_CC) $(FLAGS) -o $(PRYON_BIN) $(NATIVE)/pryon/pryon.c -s -ldl
 
 airplay: check-ndk
 	@mkdir -p $(dir $(AIRPLAY_BIN)) $(STUBS)/airplay
 	@cd $(OPENSSL) && shasum -a 256 -c --quiet SHA256SUMS
 	@cd $(PLIST) && shasum -a 256 -c --quiet SHA256SUMS
-	$(NDK_CC) -shared -DLIBBINDER -Wl,-soname,libbinder.so -o $(STUBS)/airplay/libbinder.so $(CAMERA)/stubs.c
+	$(FIREOS5_CC) -shared -DLIBBINDER -Wl,-soname,libbinder.so -o $(STUBS)/airplay/libbinder.so $(CAMERA)/stubs.c
 	@for f in $(UXPLAY_SOURCES); do \
 		o=$(STUBS)/airplay/$$(echo $${f#$(UXPLAY)/} | tr / _ | sed 's/\.c$$/.o/'); \
-		$(NDK_CC) $(UXPLAY_FLAGS) -c $$f -o $$o || exit 1; \
+		$(FIREOS5_CC) $(UXPLAY_FLAGS) -c $$f -o $$o || exit 1; \
 	done
-	$(NDK_CC) $(UXPLAY_FLAGS) -c $(AIRPLAY)/third_party/alac/alac.c -o $(STUBS)/airplay/alac.o
-	$(NDK_CC) $(FLAGS) $(UXPLAY_INCLUDES) -o $(AIRPLAY_BIN) $(AIRPLAY)/airplay.c $(AIRPLAY)/aac.c $(STUBS)/airplay/*.o \
+	$(FIREOS5_CC) $(UXPLAY_FLAGS) -c $(AIRPLAY)/third_party/alac/alac.c -o $(STUBS)/airplay/alac.o
+	$(FIREOS5_CC) $(FLAGS) $(UXPLAY_INCLUDES) -o $(AIRPLAY_BIN) $(AIRPLAY)/airplay.c $(AIRPLAY)/aac.c $(STUBS)/airplay/*.o \
 		$(PLIST)/android-armv7/libplist-2.0.a $(OPENSSL)/android-armv7/libcrypto.a -s \
 		-L$(STUBS)/airplay -lbinder -ldl -llog -lm -Wl,--allow-shlib-undefined
 

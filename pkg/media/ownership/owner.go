@@ -26,7 +26,7 @@ func (o *Owner[T]) Begin(source T) (displaced []T, fresh bool) {
 	playback := o.playback(source)
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	fresh = !o.hasLive || o.livePlayback != playback
+	fresh = o.livePlayback != playback
 	if o.hasLive && o.livePlayback != playback {
 		displaced = append(displaced, o.live)
 	}
@@ -41,28 +41,36 @@ func (o *Owner[T]) Begin(source T) (displaced []T, fresh bool) {
 }
 
 func (o *Owner[T]) End(source T) {
+	playback := o.playback(source)
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	if o.hasLive && o.live == source {
-		var zero T
-		o.live, o.hasLive = zero, false
+	if o.livePlayback == playback && (!o.hasLive || o.live == source) {
+		o.resetLocked()
 	}
 }
 
 func (o *Owner[T]) ResetSession() {
 	o.mu.Lock()
-	var zero T
-	o.live, o.hasLive = zero, false
+	o.resetLocked()
 	o.mu.Unlock()
 }
 
+func (o *Owner[T]) resetLocked() {
+	var zero T
+	o.live, o.hasLive, o.livePlayback = zero, false, nil
+}
+
+// Release leaves nothing of the source to stop; its playback stays the session until End or ResetSession.
 func (o *Owner[T]) Release(source T) bool {
 	o.mu.Lock()
 	defer o.mu.Unlock()
+	var zero T
+	if o.hasLive && o.live == source {
+		o.live, o.hasLive = zero, false
+	}
 	if !o.hasHeld || o.held != source {
 		return false
 	}
-	var zero T
 	o.held, o.hasHeld = zero, false
 	return true
 }
