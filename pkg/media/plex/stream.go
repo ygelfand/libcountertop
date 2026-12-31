@@ -54,33 +54,64 @@ func (l *Library) Stream(ctx context.Context, it Item, d Decoder, session string
 		path: "/library/metadata/" + it.RatingKey, session: session, extra: d.profile(),
 		local: l.Local,
 	}
-	res, err := l.api().Transcoder.MakeDecision(ctx, ask.decision())
-	if err != nil {
-		return Stream{}, quiet("transcode decision", err)
-	}
-	if err := status(res.StatusCode, "transcode decision"); err != nil {
-		return Stream{}, err
-	}
-	logDecision(it, res.MediaContainerWithDecision)
-	part, err := decided(res.MediaContainerWithDecision)
-	if err != nil {
-		return Stream{}, err
-	}
-	if part.Decision != nil && *part.Decision == components.DecisionDirectplay {
-		kind, ok := containerTypes[strings.ToLower(deref(part.Container))]
-		if !ok {
-			return Stream{}, fmt.Errorf(
-				"plex: direct play of a %s container",
-				deref(part.Container),
-			)
+	sub, chosen := it.subtitle()
+	if !chosen || sub.drawn(m.Container) {
+		plain := ask
+		plain.subtitles, plain.profile = operations.SubtitlesNone, plainProfile
+		if part, err := l.decide(ctx, it, plain); err != nil {
+			slog.Warn("plex would not say if the file plays as is", "item", it.RatingKey,
+				"err", err)
+		} else if direct(part) {
+			return l.direct(p, part, session)
 		}
-		return Stream{URL: l.file(p), ContentType: kind, Direct: true, Session: session}, nil
+	}
+	if chosen {
+		ask.subtitles = operations.SubtitlesBurn
+	}
+	part, err := l.decide(ctx, it, ask)
+	if err != nil {
+		return Stream{}, err
+	}
+	if direct(part) {
+		return l.direct(p, part, session)
 	}
 	media, err := l.started(ctx, ask)
 	if err != nil {
 		return Stream{}, err
 	}
 	return Stream{URL: media, ContentType: HLSType, Session: session}, nil
+}
+
+func direct(part components.MediaContainerWithDecisionPart) bool {
+	return part.Decision != nil && *part.Decision == components.DecisionDirectplay
+}
+
+func (l *Library) decide(
+	ctx context.Context,
+	it Item,
+	ask asking,
+) (components.MediaContainerWithDecisionPart, error) {
+	res, err := l.api().Transcoder.MakeDecision(ctx, ask.decision())
+	if err != nil {
+		return components.MediaContainerWithDecisionPart{}, quiet("transcode decision", err)
+	}
+	if err := status(res.StatusCode, "transcode decision"); err != nil {
+		return components.MediaContainerWithDecisionPart{}, err
+	}
+	logDecision(it, res.MediaContainerWithDecision)
+	return decided(res.MediaContainerWithDecision)
+}
+
+func (l *Library) direct(
+	p Part,
+	part components.MediaContainerWithDecisionPart,
+	session string,
+) (Stream, error) {
+	kind, ok := containerTypes[strings.ToLower(deref(part.Container))]
+	if !ok {
+		return Stream{}, fmt.Errorf("plex: direct play of a %s container", deref(part.Container))
+	}
+	return Stream{URL: l.file(p), ContentType: kind, Direct: true, Session: session}, nil
 }
 
 func (l *Library) file(p Part) string {
@@ -90,7 +121,12 @@ func (l *Library) file(p Part) string {
 type asking struct {
 	path, session, extra string
 	local                bool
+	subtitles            operations.Subtitles
+	profile              string
 }
+
+// Plex's Android profile converts some files the plain one plays, and the plain one converts none.
+const plainProfile = "Generic"
 
 func (a asking) decision() operations.MakeDecisionRequest {
 	first, yes := int64(0), components.BoolIntTrue
@@ -98,6 +134,22 @@ func (a asking) decision() operations.MakeDecisionRequest {
 	if a.local {
 		where = operations.LocationLan
 	}
+	req := a.request(first, yes, hls, where)
+	if a.subtitles != "" {
+		req.Subtitles = &a.subtitles
+	}
+	if a.profile != "" {
+		req.XPlexClientProfileName = &a.profile
+	}
+	return req
+}
+
+func (a asking) request(
+	first int64,
+	yes components.BoolInt,
+	hls operations.QueryParamProtocol,
+	where operations.Location,
+) operations.MakeDecisionRequest {
 	return operations.MakeDecisionRequest{
 		TranscodeType:           components.TranscodeTypeVideo,
 		TranscodeSessionID:      &a.session,
@@ -123,7 +175,13 @@ func (a asking) start() operations.StartTranscodeSessionRequest {
 	if a.local {
 		where = operations.StartTranscodeSessionQueryParamLocationLan
 	}
+	var subs *operations.StartTranscodeSessionQueryParamSubtitles
+	if a.subtitles != "" {
+		how := operations.StartTranscodeSessionQueryParamSubtitles(a.subtitles)
+		subs = &how
+	}
 	return operations.StartTranscodeSessionRequest{
+		Subtitles:               subs,
 		TranscodeType:           components.TranscodeTypeVideo,
 		Extension:               operations.ExtensionM3u8,
 		TranscodeSessionID:      &a.session,

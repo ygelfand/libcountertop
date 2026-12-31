@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -25,6 +26,9 @@ type fake struct {
 	started        url.Values
 	photo          url.Values
 	paths          []string
+	asked          []string
+	picked         []string
+	streams        []map[string]any
 }
 
 func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -107,6 +111,8 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		f.decided = r.URL.Query()
 		f.decidedHeaders = r.Header.Clone()
+		f.asked = append(f.asked, strings.TrimSpace(
+			r.Header.Get("X-Plex-Client-Profile-Name")+" "+r.URL.Query().Get("subtitles")))
 		f.mu.Unlock()
 		f.mu.Lock()
 		part := f.part
@@ -116,8 +122,9 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"generalDecisionText": "Direct play not available; Conversion OK.",
 			"Metadata": []map[string]any{{"key": "/library/metadata/42", "Media": []map[string]any{
 				{
-					"id":        "674965",
-					"container": "mpegts",
+					"id":                    "674965",
+					"container":             "mpegts",
+					"optimizedForStreaming": true,
 					"Part": []map[string]any{
 						{"id": "679806", "key": "/p", "decision": part, "container": "mkv"},
 					},
@@ -131,6 +138,29 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
 		_, _ = w.Write([]byte("#EXTM3U\n#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=5570000," +
 			"RESOLUTION=1920x1012,FRAME-RATE=24.000000\nsession/s1/base/index.m3u8\n"))
+	case r.URL.Path == "/library/parts/1" && r.Method == http.MethodPut:
+		f.mu.Lock()
+		id := r.URL.Query().Get("subtitleStreamID")
+		f.picked = append(f.picked, id)
+		for _, s := range f.streams {
+			s["selected"] = strconv.Itoa(s["id"].(int)) == id
+		}
+		f.mu.Unlock()
+		reply(map[string]any{})
+	case r.URL.Path == "/library/metadata/42" && f.streams != nil:
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		reply(map[string]any{"MediaContainer": map[string]any{"Metadata": []map[string]any{{
+			"ratingKey": "42", "key": "/library/metadata/42", "type": "movie", "title": "Film",
+			"Media": []map[string]any{{
+				"id": 1, "container": "mkv", "videoCodec": "h264", "audioCodec": "aac",
+				"Part": []map[string]any{{
+					"id": 1, "key": "/library/parts/1/file.mkv", "Stream": f.streams,
+				}},
+			}},
+		}}}})
+	case r.URL.Path == "/subs/9.srt":
+		_, _ = w.Write([]byte("1\n00:00:01,000 --> 00:00:09,000\nfrom the file\n"))
 	case r.URL.Path == "/photo/:/transcode":
 		f.mu.Lock()
 		f.photo = r.URL.Query()

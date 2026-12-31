@@ -11,6 +11,8 @@ type Track struct {
 	URL   string
 	Lang  string
 	Label string
+	// Name is the track's whole name when its source gives one.
+	Name string
 }
 
 func (t Track) InVideo() bool { return t.URL == "" }
@@ -56,6 +58,8 @@ func Names(tracks []Track, language func(code string) string) []string {
 		seen[lang]++
 		name := language(t.Lang)
 		switch {
+		case t.Name != "":
+			name = t.Name
 		case name == "":
 			name = t.Label
 		case t.Label != "" && !strings.EqualFold(t.Label, t.Lang):

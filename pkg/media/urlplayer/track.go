@@ -17,6 +17,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/cenc"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	"github.com/ygelfand/libcountertop/pkg/media/subtitles"
+	"github.com/ygelfand/libcountertop/pkg/media/webm"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
 
@@ -167,6 +168,13 @@ func (t *track) begin(ctx context.Context) error {
 	dec, err := newDecoder(ctx, format, br)
 	if err != nil {
 		return err
+	}
+	if m, ok := dec.(*matroska); ok && t.player != nil && t.player.o.Subtitled != nil {
+		m.demux.Texts = func(x webm.Text) {
+			if c, ok := subtitles.Matroska(x.Codec, x.At, x.Long, x.Data); ok {
+				t.player.o.Subtitled(t.media.URL(), x.Index, c)
+			}
+		}
 	}
 	length := time.Duration(t.media.Duration * float64(time.Second))
 	if m, ok := dec.(*matroska); ok && m.demux.Duration() > 0 {

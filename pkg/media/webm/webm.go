@@ -48,7 +48,18 @@ type Frame struct {
 	Key   bool
 }
 
+// Text is a line of a subtitle track; Index counts the file's subtitle tracks from 0.
+type Text struct {
+	Index    int
+	Codec    string
+	At, Long time.Duration
+	Data     []byte
+}
+
 type Reader struct {
+	// Texts gets the lines of every text subtitle track as they are read.
+	Texts func(Text)
+
 	r *bufio.Reader
 
 	kind     byte
@@ -57,6 +68,7 @@ type Reader struct {
 	cluster  int64
 	track    *Track
 	other    *Track
+	subs     []subtitleTrack
 	pending  []Frame
 
 	src       *counter
@@ -278,19 +290,24 @@ func (r *Reader) step() error {
 		if err != nil {
 			return fmt.Errorf("webm: %w", err)
 		}
-		r.queue(*b, b.Keyframe)
+		if !r.said(*b, 0) {
+			r.queue(*b, b.Keyframe)
+		}
 		return nil
 	case idBlockGroup:
 		var v struct {
 			BlockGroup struct {
 				Block          ebml.Block
+				BlockDuration  uint64
 				ReferenceBlock []int64
 			}
 		}
 		if err := r.element(id, size, &v); err != nil {
 			return err
 		}
-		r.queue(v.BlockGroup.Block, len(v.BlockGroup.ReferenceBlock) == 0)
+		if !r.said(v.BlockGroup.Block, v.BlockGroup.BlockDuration) {
+			r.queue(v.BlockGroup.Block, len(v.BlockGroup.ReferenceBlock) == 0)
+		}
 		return nil
 	}
 	return r.skip(size)
@@ -325,6 +342,7 @@ type trackEntry struct {
 		PixelWidth  uint64
 		PixelHeight uint64
 	}
+	ContentEncodings struct{ ContentEncoding []contentEncoding }
 }
 
 func (r *Reader) tracks(size int64) error {
@@ -336,6 +354,12 @@ func (r *Reader) tracks(size int64) error {
 	}
 	for _, e := range v.Tracks.TrackEntry {
 		if e.CodecID == "" {
+			continue
+		}
+		if e.CodecID[0] == 'S' {
+			r.subs = append(r.subs, subtitleTrack{
+				number: e.TrackNumber, codec: e.CodecID, packed: e.ContentEncodings.ContentEncoding,
+			})
 			continue
 		}
 		t := &Track{

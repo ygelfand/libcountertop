@@ -11,6 +11,7 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
+	"github.com/ygelfand/libcountertop/pkg/media/subtitles"
 	"github.com/ygelfand/libcountertop/pkg/media/urlplayer"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
@@ -46,20 +47,28 @@ type playing struct {
 	cancel  context.CancelFunc
 	ended   bool
 	at      time.Duration
+
+	url    string
+	direct bool
+	chosen int
+	heard  map[int][]subtitles.Cue
 }
 
 func NewPlayer(o PlayerOptions) *Player { return &Player{o: o} }
 
 func (p *Player) Play(lib *Library, it Item, from time.Duration) error {
-	err := p.play(lib, it, from)
+	err := p.play(lib, it, from, true)
 	if err != nil {
 		p.o.Output.Failed(err)
 	}
 	return err
 }
 
-func (p *Player) play(lib *Library, it Item, from time.Duration) error {
+func (p *Player) play(lib *Library, it Item, from time.Duration, start bool) error {
 	p.stopReporting(Stopped)
+	if it.Type != "track" {
+		it = lib.fresh(it)
+	}
 	session := newSession()
 	asking, done := context.WithTimeout(context.Background(), callTime)
 	s, err := lib.Stream(asking, it, p.o.Decoder, session)
@@ -85,14 +94,27 @@ func (p *Player) play(lib *Library, it Item, from time.Duration) error {
 			Target:   p.decoded,
 			Ready:    p.changed,
 			Finished: p.finished,
+
+			Subtitled: p.subtitled,
 		})
+		c := p.player.Captions()
+		drawn := c.Changed
+		c.Read = p.cues
+		c.Changed = func() {
+			drawn()
+			p.recaptioned()
+		}
 	}
 	player := p.player
 	ctx, cancel := context.WithCancel(context.Background())
-	now := &playing{lib: lib, item: it, session: session, cancel: cancel, at: from}
+	now := &playing{
+		lib: lib, item: it, session: session, cancel: cancel, at: from,
+		url: s.URL, direct: s.Direct, chosen: -1, heard: map[int][]subtitles.Cue{},
+	}
 	p.playing = now
 	p.mu.Unlock()
-	if err := player.Load(media, from, true); err != nil {
+	p.caption(player, now)
+	if err := player.Load(media, from, start); err != nil {
 		cancel()
 		return err
 	}

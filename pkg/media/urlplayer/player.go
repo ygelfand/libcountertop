@@ -35,6 +35,8 @@ type Options struct {
 	Finished func()
 	Played   func(shown, dropped int)
 	Rewrite  func(ctx context.Context, url string, body []byte) []byte
+	// Subtitled gets the lines of a Matroska file's text tracks, counted among its subtitle tracks.
+	Subtitled func(url string, track int, c subtitles.Cue)
 }
 
 type Remote interface {

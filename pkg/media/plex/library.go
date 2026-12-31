@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/ygelfand/plexgo"
@@ -102,6 +103,10 @@ type Subtitle struct {
 	Part     string
 	Title    string
 	Selected bool
+	Codec    string
+	Lang     string
+	// Key is where a subtitle file is served; one inside the video has none.
+	Key string
 }
 
 type Media struct {
@@ -563,6 +568,9 @@ func item(m components.Metadata) Item {
 					Part:     strconv.FormatInt(int64(p.ID), 10),
 					Title:    s.DisplayTitle,
 					Selected: s.Selected != nil && *s.Selected,
+					Codec:    strings.ToLower(s.Codec),
+					Lang:     first(s.LanguageTag, s.LanguageCode),
+					Key:      s.Key,
 				})
 			}
 		}
