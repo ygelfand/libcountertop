@@ -19,6 +19,7 @@ func TestEveryDateLayoutReadsInTheChosenLanguage(t *testing.T) {
 		{"en", ShortWeekdayDate, "Sat, Sep 19"},
 		{"en", MonthYear, "September 2026"},
 		{"de", ShortWeekdayDate, "Sa, 19. Sept."},
+		{"fr", ShortWeekdayDate, "Sam 19 sept."},
 		{"it", MonthYear, "settembre 2026"},
 		{"nl", ShortDate, "19 sep"},
 		{"vi", MonthYear, "tháng 9 năm 2026"},

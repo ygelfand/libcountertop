@@ -21,6 +21,7 @@ type Language interface {
 var languages = map[string]Language{
 	"de":    german{},
 	"en":    english{},
+	"fr":    french{},
 	"it":    italian{},
 	"nl":    dutch{},
 	"vi":    vietnamese{},

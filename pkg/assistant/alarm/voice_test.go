@@ -223,6 +223,9 @@ func TestVoiceSetsAlarmsInTheVoiceLanguage(t *testing.T) {
 		hour, minute     int
 		days             string
 	}{
+		{"fr", "sept heures et demie tous les jours", "tous les jours", 7, 30, "sun,mon,tue,wed,thu,fri,sat"},
+		{"fr", "huit heures moins le quart en semaine", "en semaine", 7, 45, "mon,tue,wed,thu,fri"},
+		{"fr", "6 h du soir le lundi et le vendredi", "Lundi", 18, 0, "mon,fri"},
 		{"it", "alle sette e mezza ogni giorno", "ogni giorno", 7, 30, "sun,mon,tue,wed,thu,fri,sat"},
 		{"it", "otto meno un quarto nei giorni feriali", "nei giorni feriali", 7, 45, "mon,tue,wed,thu,fri"},
 		{"vi", "bảy giờ rưỡi sáng mỗi ngày", "hằng ngày", 7, 30, "sun,mon,tue,wed,thu,fri,sat"},

@@ -67,6 +67,7 @@ func TestTheReadingFollowsTheChosenLanguage(t *testing.T) {
 	}{
 		{"en", "Saturday, September 19", "AM", "PM"},
 		{"de", "Samstag, 19. September", "AM", "PM"},
+		{"fr", "Samedi 19 septembre", "AM", "PM"},
 		{"it", "Sabato 19 settembre", "AM", "PM"},
 		{"nl", "Zaterdag 19 september", "a.m.", "p.m."},
 		{"vi", "Thứ Bảy, 19 tháng 9", "SA", "CH"},

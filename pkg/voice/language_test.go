@@ -99,6 +99,53 @@ func TestEnglishDays(t *testing.T) {
 	}, []string{"", "someday", "monday and soon"})
 }
 
+func TestFrenchClock(t *testing.T) {
+	checkClocks(t, For("fr"), []clockCase{
+		{"7", 7, 0},
+		{"à 7h30", 7, 30},
+		{"7 h", 7, 0},
+		{"7h et demie", 7, 30},
+		{"7:30", 7, 30},
+		{"sept heures", 7, 0},
+		{"sept heures trente", 7, 30},
+		{"sept heures et demie", 7, 30},
+		{"sept heures et quart", 7, 15},
+		{"huit heures moins le quart", 7, 45},
+		{"huit heures moins dix", 7, 50},
+		{"une heure", 1, 0},
+		{"vingt heures cinq", 20, 5},
+		{"vingt et une heures", 21, 0},
+		{"vingt-deux heures quarante-cinq", 22, 45},
+		{"dix-sept heures", 17, 0},
+		{"huit heures du soir", 20, 0},
+		{"trois heures de l'après-midi", 15, 0},
+		{"trois heures de l’après-midi", 15, 0},
+		{"sept heures et demie du matin", 7, 30},
+		{"midi", 12, 0},
+		{"midi et demi", 12, 30},
+		{"minuit", 0, 0},
+		{"minuit moins le quart", 23, 45},
+	}, []string{"", "banane", "vingt-cinq heures", "sept heures et demie et quart", "prochaine"})
+}
+
+func TestFrenchDays(t *testing.T) {
+	checkDays(t, For("fr"), []daysCase{
+		{"tous les jours", everyDay},
+		{"chaque jour", everyDay},
+		{"en semaine", workDays},
+		{"les jours ouvrés", workDays},
+		{"le week-end", weekend},
+		{"le lundi", []time.Weekday{time.Monday}},
+		{"tous les lundis", []time.Weekday{time.Monday}},
+		{"lundi et vendredi", []time.Weekday{time.Monday, time.Friday}},
+		{
+			"le lundi, le mardi et le jeudi",
+			[]time.Weekday{time.Monday, time.Tuesday, time.Thursday},
+		},
+		{"du lundi au vendredi", workDays},
+	}, []string{"", "demain"})
+}
+
 func TestItalianClock(t *testing.T) {
 	checkClocks(t, For("it"), []clockCase{
 		{"7", 7, 0},
@@ -249,6 +296,11 @@ func TestNumbers(t *testing.T) {
 	}{
 		{"en", "bedroom two", "bedroom 2"},
 		{"en", "twenty three", "23"},
+		{"fr", "chambre deux", "chambre 2"},
+		{"fr", "vingt et un", "21"},
+		{"fr", "soixante et onze", "71"},
+		{"fr", "quatre vingt dix neuf", "99"},
+		{"fr", "une lampe", "une lampe"},
 		{"it", "camera due", "camera 2"},
 		{"it", "ventitré trentotto", "23 38"},
 		{"vi", "phòng hai", "phòng 2"},
@@ -272,6 +324,8 @@ func TestTrimArticles(t *testing.T) {
 		tag, said, want string
 	}{
 		{"en", "the kitchen", "kitchen"},
+		{"fr", "la cuisine", "cuisine"},
+		{"fr", "l'entrée", "entrée"},
 		{"it", "la cucina", "cucina"},
 		{"it", "l'ingresso", "ingresso"},
 		{"vi", "phòng bếp", "phòng bếp"},

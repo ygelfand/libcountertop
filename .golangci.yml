@@ -36,6 +36,9 @@ linters:
       - pkg/display/compositor/internal/(bin|debug|objstore|set|wire|wlclient|xsync)/
       - pkg/display/compositor/internal/wayland/(client|server)\.go
     rules:
+      - path: pkg/voice/lang(_\w+|uage_test)\.go
+        linters:
+          - misspell
       - linters: [errcheck]
         source: "^\\s*defer "
 
