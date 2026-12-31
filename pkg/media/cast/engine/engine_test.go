@@ -4,12 +4,14 @@ import (
 	"archive/tar"
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -152,7 +154,7 @@ func TestTidyKeepsTheSignInsAndDropsTheRest(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, f := range []string{"Local State", "BrowserMetrics-spare.pma", "Default/Cookies"} {
+	for _, f := range []string{"Local State", "BrowserMetrics-spare.pma", "Default/Cookies", "Default/History"} {
 		if err := os.WriteFile(filepath.Join(profile, f), []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -162,7 +164,7 @@ func TestTidyKeepsTheSignInsAndDropsTheRest(t *testing.T) {
 		"Local State": true, "Default/Cookies": true, "Default/Local Storage": true,
 		"component_crx_cache": false, "WasmTtsEngine": false, "OnDeviceHeadSuggestModel": false,
 		"BrowserMetrics-spare.pma": false, "Default/Cache": false, "Default/Code Cache": false,
-		"Default/GPUCache": false,
+		"Default/GPUCache": false, "Default/History": false,
 	}
 	for name, keep := range want {
 		_, err := os.Stat(filepath.Join(profile, name))
@@ -174,7 +176,7 @@ func TestTidyKeepsTheSignInsAndDropsTheRest(t *testing.T) {
 }
 
 func TestWriteEtcListsEveryNameserver(t *testing.T) {
-	dir, err := writeEtc(filepath.Join(t.TempDir(), "etc"), []string{"10.0.0.1", "1.1.1.1"})
+	dir, err := writeEtc(filepath.Join(t.TempDir(), "etc"), []string{"10.0.0.1", "1.1.1.1"}, 9222)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +187,19 @@ func TestWriteEtcListsEveryNameserver(t *testing.T) {
 	if want := "nameserver 10.0.0.1\nnameserver 1.1.1.1\n"; string(b) != want {
 		t.Fatalf("resolv.conf %q, want %q", b, want)
 	}
-	if _, err := writeEtc(filepath.Join(t.TempDir(), "etc"), nil); err == nil {
+	b, err = os.ReadFile(filepath.Join(dir, policyFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rules struct {
+		SavingBrowserHistoryDisabled bool
+		URLBlocklist                 []string
+	}
+	if err := json.Unmarshal(b, &rules); err != nil || !rules.SavingBrowserHistoryDisabled ||
+		!slices.Contains(rules.URLBlocklist, "127.0.0.1:9222") {
+		t.Errorf("policies %s: %v", b, err)
+	}
+	if _, err := writeEtc(filepath.Join(t.TempDir(), "etc"), nil, 9222); err == nil {
 		t.Fatal("wrote a resolv.conf with no nameservers")
 	}
 }

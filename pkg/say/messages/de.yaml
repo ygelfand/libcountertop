@@ -443,6 +443,37 @@ broadcast:
   nobody: Kein Gerät kann das hören
   talking: Zum Beenden loslassen
   title: Durchsage
+browser:
+  address: 'Suchen oder Adresse eingeben'
+  app: 'Browser'
+  clear:
+    _: 'Browserdaten löschen'
+    hint: 'Meldet dich auf allen Seiten ab und startet die Web-Engine neu; gespeicherte Seiten bleiben'
+  cleared: 'Gelöscht'
+  download:
+    refused: 'Downloads sind hier nicht möglich'
+  go: 'Los'
+  group:
+    browser: 'Browser'
+  nothing: 'Öffne eine Seite und tippe auf den Stern, um sie hier zu behalten'
+  ok: 'OK'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: 'Als App anzeigen'
+      full: 'Alle sechs Web-Apps sind belegt'
+      hint: 'In Apps und im Dock, im Vollbild ohne Adressleiste'
+    address: 'Adresse'
+    name: 'Name'
+    remove: 'Entfernen'
+  saved: 'Gespeicherte Seiten'
+  setting:
+    search:
+      _: 'Suchmaschine'
 buttons:
   dynamic: Was gerade spielt
   static: Hauptlautstärke
@@ -1329,6 +1360,9 @@ face:
   stack: Stapel
   words: Wörter
 features:
+  browser:
+    _: 'Browser'
+    hint: 'Suchmaschine, gespeicherte Seiten und Browserdaten'
   airplay:
     _: AirPlay
     hint: Spiegeln von einem Mac oder iPhone
@@ -3561,6 +3595,23 @@ weather:
 webaccess:
   address: Adresse
   title: Webzugriff
+webapps:
+  group:
+    webapp: 'Web-App {{.N}}'
+  option:
+    icon:
+      default: 'Standard'
+  setting:
+    address:
+      _: 'Adresse'
+      help: 'Seite, die die App öffnet, z. B. example.com oder 192.168.1.20:3000; leer entfernt die App'
+    icon:
+      _: 'Symbol'
+      help: 'Symbol in Apps und im Dock; Standard verwendet {{.Icon}}'
+    name:
+      _: 'Name'
+      help: 'Name der App in Apps und im Dock; leer verwendet den der Website'
+  title: 'Web-Apps'
 wifi:
   busy: Verbindet bereits mit einem anderen Netzwerk
   failed: Verbindung mit {{.Network}} fehlgeschlagen

@@ -6,9 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 
-	mdi "github.com/ygelfand/libcountertop/pkg/display/icons"
+	"github.com/ygelfand/libcountertop/pkg/display/apps"
 	"github.com/ygelfand/libcountertop/pkg/say"
 	setting "github.com/ygelfand/libcountertop/pkg/settings"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
@@ -20,63 +19,6 @@ type Setting = setting.Setting[schema.Dashboards]
 const domain = "customdashboards"
 
 const nameMost = 40
-
-// icons are the ones offered for a slot, kept to those the display's font draws.
-var icons = []string{
-	"view-dashboard", "view-dashboard-variant", "home", "floor-plan", "sofa", "bed",
-	"silverware-fork-knife", "stove", "fridge", "washing-machine", "shower", "garage",
-	"door", "lock", "shield-home", "cctv", "camera", "doorbell", "lightbulb",
-	"lightbulb-group", "lamp", "thermostat", "thermometer", "radiator", "air-conditioner",
-	"fan", "water", "flash", "lightning-bolt", "solar-power", "battery-charging",
-	"ev-station", "car", "flower", "sprinkler", "tree", "weather-partly-cloudy",
-	"calendar", "chart-line", "gauge", "speaker", "television", "music", "robot-vacuum",
-	"server", "router-wireless", "cat", "dog", "account-group", "bell",
-}
-
-var offered = sync.OnceValue(func() []setting.Option {
-	out := make([]setting.Option, 0, len(icons))
-	for _, name := range icons {
-		if mdi.Named(name) == 0 {
-			continue
-		}
-		label := strings.ReplaceAll(name, "-", " ")
-		out = append(out, setting.Option{
-			Value: "mdi:" + name,
-			Label: strings.ToUpper(label[:1]) + label[1:],
-		})
-	}
-	return out
-})
-
-// iconChoices adds a slot's icon set some other way, so the list can still show it.
-func (d *Dashboards) iconChoices(slot int) func() []setting.Option {
-	return func() []setting.Option {
-		out := offered()
-		have := d.current(slot).Icon
-		if have == "" ||
-			slices.ContainsFunc(out, func(o setting.Option) bool { return o.Value == have }) {
-			return out
-		}
-		return append(slices.Clip(out), setting.Option{Value: have, Label: have})
-	}
-}
-
-func icon(v string) (string, error) {
-	v = strings.TrimSpace(v)
-	if v == "" {
-		return "", nil
-	}
-	for _, o := range offered() {
-		if strings.EqualFold(o.Value, v) || strings.EqualFold(o.Label, v) {
-			return o.Value, nil
-		}
-	}
-	name := strings.TrimPrefix(strings.ToLower(v), "mdi:")
-	if mdi.Named(name) == 0 {
-		return "", fmt.Errorf("the display has no icon %q", v)
-	}
-	return "mdi:" + name, nil
-}
 
 func group(slot int) setting.Group { return setting.Group("Dashboard " + strconv.Itoa(slot+1)) }
 
@@ -129,6 +71,7 @@ var builtin = []string{
 	schema.AppHomeAlarm, schema.AppTV, schema.AppYouTube, schema.AppIPTV,
 	schema.AppCast, schema.AppForecast,
 	schema.AppStremio,
+	schema.AppBrowser,
 }
 
 // edit changes one slot of a fresh copy of the list, so the saved list is never written in place.
@@ -227,10 +170,10 @@ func (d *Dashboards) rows(slot int) []Setting {
 			Icon:     "mdi:emoticon-outline",
 			NoEntity: true,
 			Options:  []setting.Option{{Value: "", Key: "default"}},
-			More:     d.iconChoices(slot),
+			More:     func() []setting.Option { return apps.IconChoices(d.current(slot).Icon) },
 			Read:     func(c *schema.Dashboards) string { return c.Slot(slot).Icon },
 			Write: func(c *schema.Dashboards, v string) error {
-				v, err := icon(v)
+				v, err := apps.IconNamed(v)
 				if err != nil {
 					return err
 				}
@@ -266,6 +209,11 @@ func usable(c *schema.Dashboards, slot int, v string) error {
 	}
 	if slices.Contains(builtin, v) {
 		return fmt.Errorf("app ID %q is a built-in app", v)
+	}
+	for other := range schema.WebAppSlots {
+		if schema.WebAppID(other) == v {
+			return fmt.Errorf("app ID %q is a web app's", v)
+		}
 	}
 	for other := range schema.DashboardSlots {
 		if other != slot && c.AppID(other) == v {

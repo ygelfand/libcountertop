@@ -36,6 +36,7 @@ type Options struct {
 	State       string
 	Port        int
 	Display     string
+	Sound       string
 	Args        []string
 	Nameservers func() []string
 	Driver      Driver
@@ -89,7 +90,7 @@ func Ready(ctx context.Context, port int) error {
 }
 
 func session(ctx context.Context, o Options) error {
-	etc, err := writeEtc(filepath.Join(o.State, "etc"), o.Nameservers())
+	etc, err := writeEtc(filepath.Join(o.State, "etc"), o.Nameservers(), o.Port)
 	if err != nil {
 		return err
 	}
@@ -97,7 +98,7 @@ func session(ctx context.Context, o Options) error {
 	if err != nil {
 		return fmt.Errorf("engine: %w", err)
 	}
-	tidy(filepath.Join(o.State, "profile"))
+	tidy(filepath.Join(o.State, profile))
 	tmp := filepath.Join(o.State, "tmp")
 	if err := wipe(tmp, ""); err != nil {
 		return err
@@ -120,7 +121,14 @@ func session(ctx context.Context, o Options) error {
 	if zone := tz.Name(); zone != "" {
 		env = append(env, "TZ="+zone)
 	}
+	if o.Sound != "" {
+		env = append(env, "PULSE_SERVER=unix:"+o.Sound)
+	}
 	env = append(env, o.Driver.env()...)
+	inside, err := box(o)
+	if err != nil {
+		return err
+	}
 	p, err := payload.Start(payload.Command{
 		Path: filepath.Join(o.Root, "chromium.sh"),
 		Args: append(args, "about:blank"),
@@ -130,6 +138,7 @@ func session(ctx context.Context, o Options) error {
 			{Source: etc, Target: target},
 			{Source: "tmpfs", Target: tmp, Type: "tmpfs", Data: scratch},
 		},
+		Box:      inside,
 		OOMScore: firstToGo,
 	})
 	if err != nil {
@@ -143,11 +152,15 @@ func session(ctx context.Context, o Options) error {
 	return errors.New("engine: chromium exited")
 }
 
-func writeEtc(dir string, nameservers []string) (string, error) {
+func writeEtc(dir string, nameservers []string, port int) (string, error) {
 	if len(nameservers) == 0 {
 		return "", errors.New("engine: the device reports no nameservers")
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, filepath.Dir(policyFile)), 0o755); err != nil {
+		return "", fmt.Errorf("engine: %w", err)
+	}
+	rules, err := policy(port)
+	if err != nil {
 		return "", fmt.Errorf("engine: %w", err)
 	}
 	var resolv strings.Builder
@@ -158,6 +171,7 @@ func writeEtc(dir string, nameservers []string) (string, error) {
 		"resolv.conf":   resolv.String(),
 		"hosts":         "127.0.0.1 localhost\n::1 localhost\n",
 		"nsswitch.conf": "hosts: files dns\npasswd: files\ngroup: files\n",
+		policyFile:      string(rules),
 	}
 	for name, body := range files {
 		if err := safe.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
@@ -184,12 +198,14 @@ func up(ctx context.Context, url string) bool {
 
 var (
 	profileKeeps = []string{"Default", "Local State"}
-	pageCaches   = []string{
+	unkept       = []string{
 		"Cache",
 		"Code Cache",
 		"GPUCache",
 		"DawnWebGPUCache",
 		"DawnGraphiteCache",
+		"History",
+		"History-journal",
 	}
 )
 
@@ -203,7 +219,7 @@ func tidy(profile string) {
 			_ = os.RemoveAll(filepath.Join(profile, e.Name()))
 		}
 	}
-	for _, name := range pageCaches {
+	for _, name := range unkept {
 		_ = os.RemoveAll(filepath.Join(profile, "Default", name))
 	}
 }

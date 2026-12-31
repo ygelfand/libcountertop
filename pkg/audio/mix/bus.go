@@ -1,6 +1,7 @@
 package mix
 
 import (
+	"slices"
 	"sync"
 	"time"
 
@@ -12,11 +13,20 @@ type Bus struct {
 	mu    sync.Mutex
 	lanes map[schema.Stream]*lane
 	src   Source
+	live  []joined
 
 	Ramp int
 
-	srcBuf []int16
-	parts  []Part
+	playing []joined
+	bufs    [][]int16
+	parts   []Part
+}
+
+type joined struct {
+	stream schema.Stream
+	src    Source
+
+	level, from, to float32
 }
 
 type Part struct {
@@ -289,6 +299,19 @@ func (b *Bus) Attach(src Source) {
 	b.src = src
 }
 
+// Join plays a live source on a stream together with everything else on it.
+func (b *Bus) Join(s schema.Stream, src Source) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.live = append(b.live, joined{stream: s, src: src})
+}
+
+func (b *Bus) Leave(src Source) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.live = slices.DeleteFunc(b.live, func(j joined) bool { return j.src == src })
+}
+
 func (b *Bus) Next(at uint64, out []int32) (queued int, rendered bool) {
 	queued, rendered = b.gather(at, len(out))
 	b.sum(out)
@@ -312,8 +335,14 @@ func (b *Bus) gather(at uint64, n int) (queued int, rendered bool) {
 		}
 		return l.level()
 	}
-	media := b.held(schema.StreamMedia)
-	from := media.ducked
+	b.playing = b.playing[:0]
+	if b.src != nil {
+		b.playing = append(b.playing, joined{stream: schema.StreamMedia, src: b.src})
+	}
+	b.playing = append(b.playing, b.live...)
+	for i := range b.playing {
+		b.playing[i].from = b.held(b.playing[i].stream).ducked
+	}
 	for s, l := range b.lanes {
 		before := l.pulled
 		chunk := l.next(n)
@@ -327,24 +356,28 @@ func (b *Bus) gather(at uint64, n int) (queued int, rendered bool) {
 			l.heard = now
 		}
 	}
-	src, gain, duck, ramping := b.src, level(media), media.duck, b.Ramp
-	if src != nil {
-		media.heard = now
+	for i := range b.playing {
+		l := b.held(b.playing[i].stream)
+		b.playing[i].level, b.playing[i].to = level(l), l.duck
+		l.heard = now
 	}
+	ramping := b.Ramp
 	b.mu.Unlock()
 
-	if src == nil {
-		return queued, false
+	for i, j := range b.playing {
+		if i == len(b.bufs) {
+			b.bufs = append(b.bufs, nil)
+		}
+		if cap(b.bufs[i]) < n {
+			b.bufs[i] = make([]int16, n)
+		}
+		buf := b.bufs[i][:n]
+		clear(buf)
+		j.src.Render(at, buf)
+		ramp(buf, j.from, j.to, ramping)
+		b.parts = append(b.parts, Part{Stream: j.stream, Samples: buf, Level: j.level})
 	}
-	if cap(b.srcBuf) < n {
-		b.srcBuf = make([]int16, n)
-	}
-	buf := b.srcBuf[:n]
-	clear(buf)
-	src.Render(at, buf)
-	ramp(buf, from, duck, ramping)
-	b.parts = append(b.parts, Part{Stream: schema.StreamMedia, Samples: buf, Level: gain})
-	return queued, true
+	return queued, len(b.playing) > 0
 }
 
 func (b *Bus) sum(out []int32) {

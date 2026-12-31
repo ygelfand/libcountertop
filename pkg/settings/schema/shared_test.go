@@ -31,6 +31,7 @@ func TestSharedFlattensIntoTheEmbeddingStruct(t *testing.T) {
 		"api",
 		"apps",
 		"bluetooth",
+		"browser",
 		"calendar",
 		"call",
 		"camera",

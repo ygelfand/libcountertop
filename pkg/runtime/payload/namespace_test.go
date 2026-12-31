@@ -1,21 +1,32 @@
 package payload
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 )
 
 func TestNamespaceArgumentsRoundTrip(t *testing.T) {
-	mounts := []Mount{
-		{Source: "/data/etc", Target: "/system/etc"},
-		{Source: "tmpfs", Target: "/data/state/tmp", Type: "tmpfs", Data: "size=192m,mode=0700"},
-		{Source: "/a", Target: "/b"},
+	want := namespace{
+		Mounts: []Mount{
+			{Source: "/data/etc", Target: "/system/etc"},
+			{
+				Source: "tmpfs",
+				Target: "/data/state/tmp",
+				Type:   "tmpfs",
+				Data:   "size=192m,mode=0700",
+			},
+		},
+		Box: &Box{
+			Root: "/data/box", Show: []string{"/system"}, Keep: []string{"/data/state"},
+			Devices: []string{"/dev/null"}, Groups: []int{3003},
+		},
 	}
-	args := namespaceArgs(
-		mounts,
-		"/engine/chromium.sh",
-		[]string{"--remote-debugging-port=9222", "--"},
-	)
+	command := []string{"/engine/chromium.sh", "--remote-debugging-port=9222", "--"}
+	args, err := namespaceArgs(want, command[0], command[1:])
+	if err != nil {
+		t.Fatal(err)
+	}
 	if args[0] != marker {
 		t.Fatalf("first argument %q, want the marker", args[0])
 	}
@@ -23,24 +34,28 @@ func TestNamespaceArgumentsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(got, mounts) {
-		t.Fatalf("mounts %v, want %v", got, mounts)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("read back %+v, want %+v", got, want)
 	}
-	want := []string{"/engine/chromium.sh", "--remote-debugging-port=9222", "--"}
-	if !slices.Equal(argv, want) {
-		t.Fatalf("command %v, want %v", argv, want)
+	if !slices.Equal(argv, command) {
+		t.Errorf("command %v, want %v", argv, command)
 	}
 }
 
 func TestNamespaceArgumentsRejectMalformedInput(t *testing.T) {
 	for _, args := range [][]string{
-		{"/only-source", "--", "/bin/true"},
-		{"/a", "/b", "--", "/bin/true"},
-		{"/a", "/b", "", "", "--"},
-		{"/a", "/b", "", "", "/bin/true"},
+		{},
+		{"{}"},
+		{"{}", ""},
+		{"not json", "/bin/true"},
+		{`{"Box":{"Root":""}}`, "/bin/true"},
+		{`{"Box":{"Root":"/"}}`, "/bin/true"},
+		{`{"Box":{"Root":"/box","Show":["system"]}}`, "/bin/true"},
+		{`{"Box":{"Root":"/box","Keep":["/data/../etc"]}}`, "/bin/true"},
+		{`{"Box":{"Root":"/box","Devices":["/dev/"]}}`, "/bin/true"},
 	} {
 		if _, _, err := parseNamespace(args); err == nil {
-			t.Fatalf("parseNamespace(%q) accepted malformed input", args)
+			t.Errorf("parseNamespace(%q) accepted malformed input", args)
 		}
 	}
 }

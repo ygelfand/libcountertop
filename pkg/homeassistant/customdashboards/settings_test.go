@@ -167,12 +167,6 @@ func TestEverySlotHasWords(t *testing.T) {
 	}
 }
 
-func TestTheIconsAreInTheFont(t *testing.T) {
-	if got := len(offered()); got != len(icons) {
-		t.Errorf("the font draws %d of the %d offered icons", got, len(icons))
-	}
-}
-
 func TestIcons(t *testing.T) {
 	d := rig(t)
 	var c schema.Dashboards

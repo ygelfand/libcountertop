@@ -1,10 +1,15 @@
-package lovelaceview
+package webview
 
 import (
-	gogui "github.com/go-gui-org/go-gui/gui"
+	_ "embed"
 
-	"github.com/ygelfand/libcountertop/pkg/media/cast/engine"
+	gogui "github.com/go-gui-org/go-gui/gui"
 )
+
+const focus = "countertopKeyboard"
+
+//go:embed keyboard.js
+var keyboard string
 
 type key struct {
 	name string
@@ -38,14 +43,14 @@ func (v *View) Typing() bool {
 }
 
 func (v *View) Type(ch rune) {
-	if page := v.current(); page != nil {
+	if page := v.Page(); page != nil {
 		_ = page.Call("Input.insertText", map[string]any{"text": string(ch)})
 	}
 }
 
 func (v *View) Press(code gogui.KeyCode) {
 	k, ok := keys[code]
-	page := v.current()
+	page := v.Page()
 	if !ok || page == nil {
 		return
 	}
@@ -58,16 +63,10 @@ func (v *View) Press(code gogui.KeyCode) {
 }
 
 func (v *View) Hide() {
-	if page := v.current(); page != nil {
-		answer(page, "countertopHide()")
+	if page := v.Page(); page != nil {
+		Run(page, "countertopHide()")
 	}
 	v.typing(false)
-}
-
-func (v *View) current() *engine.Hidable {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	return v.page
 }
 
 func (v *View) typing(on bool) {

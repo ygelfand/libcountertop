@@ -22,6 +22,7 @@ type Command struct {
 	Files  []*os.File
 	Log    string
 	Mounts []Mount
+	Box    *Box
 
 	OOMScore int
 }
@@ -36,7 +37,7 @@ type Process struct {
 
 func Start(c Command) (*Process, error) {
 	path, args, attr := c.Path, c.Args, attrs()
-	if len(c.Mounts) > 0 {
+	if len(c.Mounts) > 0 || c.Box != nil {
 		var err error
 		if path, args, attr, err = isolated(c); err != nil {
 			return nil, err

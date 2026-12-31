@@ -9,6 +9,29 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
 
+func TestBusPlaysJoinedSourcesOverWhatIsQueued(t *testing.T) {
+	var b Bus
+	one, two := steady(10), steady(200)
+	b.SetGain(schema.StreamMedia, 0.5)
+	b.Join(schema.StreamMedia, one)
+	b.Join(schema.StreamMedia, two)
+	out := make([]int32, 4)
+
+	b.Push(schema.StreamMedia, []int16{1000, 1000, 1000, 1000})
+	if _, rendered := b.Next(0, out); !rendered || out[0] != 605 {
+		t.Errorf("mixed %d, want 605", out[0])
+	}
+	b.Leave(two)
+	b.Next(4, out)
+	if out[0] != 5 {
+		t.Errorf("mixed %d after one left, want 5", out[0])
+	}
+	b.Leave(one)
+	if _, rendered := b.Next(8, out); rendered || out[0] != 0 {
+		t.Errorf("mixed %d after both left, want silence", out[0])
+	}
+}
+
 func TestBusClearsAndCountsOneStreamAlone(t *testing.T) {
 	var b Bus
 	b.Push(schema.StreamMedia, []int16{1, 2, 3, 4})

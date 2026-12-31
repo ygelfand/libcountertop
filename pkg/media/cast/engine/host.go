@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/audio/pulse"
 	"github.com/ygelfand/libcountertop/pkg/display/compositor"
 	"github.com/ygelfand/libcountertop/pkg/hook"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
@@ -26,6 +27,8 @@ const (
 	DefaultPort = 9222
 
 	display     = "wayland-0"
+	sound       = "pulse"
+	profile     = "profile"
 	pagePrefix  = "countertop-page-"
 	windowLimit = 15 * time.Second
 )
@@ -41,6 +44,8 @@ type HostOptions struct {
 	WatchZone   func(changed func()) func()
 	Tuning      *Tuning
 	Driver      Driver
+	Sound       pulse.Output
+	Rate        int
 }
 
 type Host struct {
@@ -53,6 +58,9 @@ type Host struct {
 	ready      chan struct{}
 	count      int
 	installing Installation
+	server     *pulse.Server
+	restart    context.CancelFunc
+	clearing   bool
 }
 
 type Installation struct {
@@ -162,6 +170,41 @@ func (h *Host) begin(ctx context.Context, name string) (*instance, string, error
 	return in, token, nil
 }
 
+// Heard is when any page last played sound through the engine.
+func (h *Host) Heard() time.Time {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.server == nil {
+		return time.Time{}
+	}
+	return h.server.Heard()
+}
+
+// Clear restarts the engine without anything its pages stored.
+func (h *Host) Clear() {
+	h.mu.Lock()
+	h.clearing = true
+	restart := h.restart
+	h.mu.Unlock()
+	if restart != nil {
+		restart()
+	}
+}
+
+func (h *Host) cleared(restart context.CancelFunc) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.restart = restart
+	if !h.clearing {
+		return nil
+	}
+	if err := wipe(filepath.Join(h.o.State, profile), ""); err != nil {
+		return err
+	}
+	h.clearing = false
+	return nil
+}
+
 func (h *Host) Installation() Installation {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -215,6 +258,9 @@ func (h *Host) run(ctx context.Context) error {
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	if err := h.cleared(cancel); err != nil {
+		return err
+	}
 	if h.o.Tuning != nil {
 		h.o.Tuning.Restarts(cancel)
 	}
@@ -236,6 +282,20 @@ func (h *Host) run(ctx context.Context) error {
 		}
 	})
 
+	speaker := filepath.Join(h.o.State, sound)
+	server, err := pulse.Listen(pulse.Options{Path: speaker, Rate: h.o.Rate, Output: h.o.Sound})
+	if err != nil {
+		return err
+	}
+	h.mu.Lock()
+	h.server = server
+	h.mu.Unlock()
+	safe.Go("cast engine sound", func() {
+		if err := server.Run(ctx); err != nil {
+			slog.Warn("the cast engine's sound stopped", "err", err)
+		}
+	})
+
 	args := slices.Clone(h.o.Args)
 	if h.o.Tuning != nil {
 		args = append(args, h.o.Tuning.Args()...)
@@ -247,6 +307,7 @@ func (h *Host) run(ctx context.Context) error {
 			State:       h.o.State,
 			Port:        h.o.Port,
 			Display:     socket,
+			Sound:       speaker,
 			Args:        args,
 			Nameservers: h.o.Nameservers,
 			Driver:      h.o.Driver,
@@ -314,8 +375,27 @@ func (in *instance) discover(ctx context.Context) error {
 		}
 	}
 	in.mu.Unlock()
+	if err := in.refuse(ctx); err != nil {
+		return err
+	}
 	_, err = in.conn.request(ctx, "", "Target.setDiscoverTargets", map[string]any{"discover": true})
 	return err
+}
+
+func (in *instance) refuse(ctx context.Context) error {
+	if _, err := in.conn.request(
+		ctx, "", "Browser.setDownloadBehavior", map[string]any{"behavior": "deny"},
+	); err != nil {
+		return err
+	}
+	for _, name := range []string{"geolocation", "notifications", "camera", "microphone", "midi"} {
+		if _, err := in.conn.request(ctx, "", "Browser.setPermission", map[string]any{
+			"permission": map[string]any{"name": name}, "setting": "denied",
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type target struct {
@@ -566,6 +646,24 @@ func (in *instance) event(session, method string, params json.RawMessage) {
 		if json.Unmarshal(params, &e) == nil && in.stray(e.Info) {
 			slog.Info("the cast engine closes a window nothing asked for", "url", e.Info.URL)
 			_ = in.conn.call("", "Target.closeTarget", map[string]any{"targetId": e.Info.ID})
+		}
+	case "Target.targetInfoChanged":
+		var e struct {
+			Info target `json:"targetInfo"`
+		}
+		if json.Unmarshal(params, &e) != nil {
+			return
+		}
+		in.mu.Lock()
+		var of []*Page
+		for _, p := range in.pages {
+			if p.target == e.Info.ID {
+				of = append(of, p)
+			}
+		}
+		in.mu.Unlock()
+		for _, p := range of {
+			p.Events.Emit(Event{Method: method, Params: params})
 		}
 	case "Target.targetDestroyed":
 		var e struct {

@@ -443,6 +443,37 @@ broadcast:
   nobody: Geen apparaat kan dit horen
   talking: Loslaten om te stoppen
   title: Omroepbericht
+browser:
+  address: 'Zoek of typ een adres'
+  app: 'Browser'
+  clear:
+    _: 'Browsegegevens wissen'
+    hint: 'Meldt je af bij elke site en herstart de webengine; bewaarde pagina’s blijven'
+  cleared: 'Gewist'
+  download:
+    refused: 'Downloads zijn hier niet mogelijk'
+  go: 'Ga'
+  group:
+    browser: 'Browser'
+  nothing: 'Open een pagina en tik op de ster om die hier te bewaren'
+  ok: 'OK'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: 'Als app tonen'
+      full: 'Alle zes webapps zijn in gebruik'
+      hint: 'In Apps en het dock, volledig scherm zonder adresbalk'
+    address: 'Adres'
+    name: 'Naam'
+    remove: 'Verwijderen'
+  saved: 'Bewaarde pagina’s'
+  setting:
+    search:
+      _: 'Zoekmachine'
 buttons:
   dynamic: Wat er speelt
   static: Hoofdvolume
@@ -1329,6 +1360,9 @@ face:
   stack: Stapel
   words: Woorden
 features:
+  browser:
+    _: 'Browser'
+    hint: 'Zoekmachine, bewaarde pagina’s en browsegegevens'
   airplay:
     _: AirPlay
     hint: Spiegelen vanaf een Mac of iPhone
@@ -3561,6 +3595,23 @@ weather:
 webaccess:
   address: Adres
   title: Webtoegang
+webapps:
+  group:
+    webapp: 'Webapp {{.N}}'
+  option:
+    icon:
+      default: 'Standaard'
+  setting:
+    address:
+      _: 'Adres'
+      help: 'Pagina die de app opent, zoals example.com of 192.168.1.20:3000; leeg verwijdert de app'
+    icon:
+      _: 'Pictogram'
+      help: 'Pictogram in Apps en het dock; Standaard gebruikt {{.Icon}}'
+    name:
+      _: 'Naam'
+      help: 'Naam van de app in Apps en het dock; leeg gebruikt die van de site'
+  title: 'Webapps'
 wifi:
   busy: Al bezig met verbinden met een ander netwerk
   failed: Kon niet verbinden met {{.Network}}

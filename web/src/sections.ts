@@ -1,4 +1,5 @@
 import {
+  IconAppWindow,
   IconBell,
   IconCamera,
   IconHome,
@@ -38,6 +39,7 @@ const icons: Record<string, Icon> = {
   "settings.display": IconSun,
   "home.title": IconHome,
   "customdashboards.title": IconLayoutGrid,
+  "webapps.title": IconAppWindow,
   "settings.volume": IconVolume,
   "alerts.page": IconBell,
   "settings.camera": IconCamera,

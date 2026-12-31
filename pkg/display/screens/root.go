@@ -10,6 +10,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/navigation"
 	"github.com/ygelfand/libcountertop/pkg/display/theme"
 	"github.com/ygelfand/libcountertop/pkg/display/ui"
+	"github.com/ygelfand/libcountertop/pkg/display/webview"
 	"github.com/ygelfand/libcountertop/pkg/display/widgets"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 	"github.com/ygelfand/libcountertop/pkg/tessera/firmwareview"
@@ -126,9 +127,23 @@ func (a *App) lovelace() bool {
 	return a.o.Lovelace != nil && a.o.Home != nil && a.o.Home.Speaks() == schema.HomeLovelace
 }
 
+// webPage is the web page on top, nil when something else is.
+func (a *App) webPage(covering *Screen) *webview.View {
+	if covering != nil {
+		if web, ok := covering.View.(interface{ Page() *webview.View }); ok {
+			return web.Page()
+		}
+		return nil
+	}
+	if a.o.Offering() == "" && a.lovelace() {
+		return a.o.Lovelace.Home.View
+	}
+	return nil
+}
+
 func (a *App) pageTyping(covering *Screen) bool {
-	return covering == nil && a.o.Offering() == "" && a.lovelace() &&
-		a.o.Lovelace.Home.Typing()
+	page := a.webPage(covering)
+	return page != nil && page.Typing()
 }
 
 func (a *App) dashboard(w *gogui.Window) gogui.View {

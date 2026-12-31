@@ -443,6 +443,37 @@ broadcast:
   nobody: No device can hear this
   talking: Release to stop
   title: Broadcast
+browser:
+  address: 'Search or type an address'
+  app: 'Browser'
+  clear:
+    _: 'Clear browsing data'
+    hint: 'Signs out of every site and restarts the web engine; saved pages stay'
+  cleared: 'Cleared'
+  download:
+    refused: 'Downloads aren’t available here'
+  go: 'Go'
+  group:
+    browser: 'Browser'
+  nothing: 'Open a page and tap the star to keep it here'
+  ok: 'OK'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: 'Show as an app'
+      full: 'All six web apps are in use'
+      hint: 'In Apps and the dock, full screen without the address bar'
+    address: 'Address'
+    name: 'Name'
+    remove: 'Remove'
+  saved: 'Saved pages'
+  setting:
+    search:
+      _: 'Search engine'
 buttons:
   dynamic: What's playing
   static: Main volume
@@ -1335,6 +1366,9 @@ face:
   stack: Stack
   words: Words
 features:
+  browser:
+    _: 'Browser'
+    hint: 'Search engine, saved pages and browsing data'
   airplay:
     _: AirPlay
     hint: Mirror from a Mac or iPhone
@@ -3583,6 +3617,23 @@ weather:
 webaccess:
   address: Address
   title: Web access
+webapps:
+  group:
+    webapp: 'Web app {{.N}}'
+  option:
+    icon:
+      default: 'Default'
+  setting:
+    address:
+      _: 'Address'
+      help: 'Page the app opens, like example.com or 192.168.1.20:3000; empty removes the app'
+    icon:
+      _: 'Icon'
+      help: 'Icon in Apps and the dock; Default uses {{.Icon}}'
+    name:
+      _: 'Name'
+      help: 'Name of the app in Apps and the dock; empty uses the site’s'
+  title: 'Web apps'
 wifi:
   busy: Already joining another network
   failed: Couldn't join {{.Network}}

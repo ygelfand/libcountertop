@@ -28,6 +28,7 @@ const (
 	globalSeat
 	globalViewporter
 	globalWlegl
+	globalDataDevices
 )
 
 const maxHandleFds = 8
@@ -42,6 +43,7 @@ type client struct {
 	graphics map[*wayland.Buffer]*graphicbuffer.Buffer
 	pools    map[*pool]struct{}
 	windows  []*Window
+	copied   *wayland.DataSource
 
 	mu    sync.Mutex
 	touch *wayland.Touch
@@ -135,6 +137,7 @@ func (d *display) GetRegistry(r *wayland.Registry) {
 	r.Global(globalSeat, wayland.SeatInterface, 7)
 	r.Global(globalViewporter, viewporter.ViewporterInterface, 1)
 	r.Global(globalWlegl, androidwlegl.WleglInterface, androidwlegl.WleglVersion)
+	r.Global(globalDataDevices, wayland.DataDeviceManagerInterface, 3)
 }
 
 type registry client
@@ -175,6 +178,8 @@ func (r *registry) Bind(name uint32, id wire.NewID) {
 		v.Listener = &viewporterRequests{cl: cl, v: v}
 	case globalWlegl:
 		androidwlegl.BindWlegl(cl.conn, id).Listener = (*wlegl)(cl)
+	case globalDataDevices:
+		wayland.BindDataDeviceManager(cl.conn, id).Listener = (*dataDevices)(cl)
 	}
 }
 
@@ -536,9 +541,12 @@ func (r *graphicRequests) Destroy() {
 
 type wmBase client
 
-func (w *wmBase) Destroy()                         {}
-func (w *wmBase) CreatePositioner(*xdg.Positioner) {}
-func (w *wmBase) Pong(uint32)                      {}
+func (w *wmBase) Destroy()    {}
+func (w *wmBase) Pong(uint32) {}
+
+func (w *wmBase) CreatePositioner(p *xdg.Positioner) {
+	p.Listener = &positioner{cl: (*client)(w), p: p}
+}
 
 func (w *wmBase) GetXdgSurface(xs *xdg.Surface, s *wayland.Surface) {
 	cl := (*client)(w)
@@ -572,9 +580,39 @@ func (x *xdgSurface) GetToplevel(t *xdg.Toplevel) {
 	x.cl.c.opened(w)
 }
 
-func (x *xdgSurface) GetPopup(*xdg.Popup, *xdg.Surface, *xdg.Positioner) {}
-func (x *xdgSurface) SetWindowGeometry(_, _, _, _ int32)                 {}
-func (x *xdgSurface) AckConfigure(uint32)                                {}
+// GetPopup closes every popup as it opens.
+func (x *xdgSurface) GetPopup(p *xdg.Popup, _ *xdg.Surface, _ *xdg.Positioner) {
+	p.Listener = &popup{cl: x.cl, p: p}
+	p.PopupDone()
+}
+
+func (x *xdgSurface) SetWindowGeometry(_, _, _, _ int32) {}
+func (x *xdgSurface) AckConfigure(uint32)                {}
+
+type popup struct {
+	cl *client
+	p  *xdg.Popup
+}
+
+func (p *popup) Destroy()                           { p.cl.gone(p.p.ID()) }
+func (p *popup) Grab(*wayland.Seat, uint32)         {}
+func (p *popup) Reposition(*xdg.Positioner, uint32) {}
+
+type positioner struct {
+	cl *client
+	p  *xdg.Positioner
+}
+
+func (p *positioner) Destroy()                                                   { p.cl.gone(p.p.ID()) }
+func (p *positioner) SetSize(_, _ int32)                                         {}
+func (p *positioner) SetAnchorRect(_, _, _, _ int32)                             {}
+func (p *positioner) SetAnchor(xdg.PositionerAnchor)                             {}
+func (p *positioner) SetGravity(xdg.PositionerGravity)                           {}
+func (p *positioner) SetConstraintAdjustment(xdg.PositionerConstraintAdjustment) {}
+func (p *positioner) SetOffset(_, _ int32)                                       {}
+func (p *positioner) SetReactive()                                               {}
+func (p *positioner) SetParentSize(_, _ int32)                                   {}
+func (p *positioner) SetParentConfigure(uint32)                                  {}
 
 type toplevel struct {
 	cl *client

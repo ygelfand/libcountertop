@@ -443,6 +443,37 @@ broadcast:
   nobody: Không có thiết bị nào nghe được
   talking: Thả ra để dừng
   title: Phát thông báo
+browser:
+  address: 'Tìm kiếm hoặc nhập địa chỉ'
+  app: 'Trình duyệt'
+  clear:
+    _: 'Xóa dữ liệu duyệt web'
+    hint: 'Đăng xuất khỏi mọi trang và khởi động lại công cụ web; các trang đã lưu vẫn còn'
+  cleared: 'Đã xóa'
+  download:
+    refused: 'Không thể tải xuống ở đây'
+  go: 'Đi'
+  group:
+    browser: 'Trình duyệt'
+  nothing: 'Mở một trang rồi chạm vào ngôi sao để giữ trang ở đây'
+  ok: 'OK'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: 'Hiển thị như ứng dụng'
+      full: 'Cả sáu ứng dụng web đều đang được dùng'
+      hint: 'Trong Ứng dụng và dock, toàn màn hình không có thanh địa chỉ'
+    address: 'Địa chỉ'
+    name: 'Tên'
+    remove: 'Xóa'
+  saved: 'Trang đã lưu'
+  setting:
+    search:
+      _: 'Công cụ tìm kiếm'
 buttons:
   dynamic: Đang phát gì
   static: Âm lượng chính
@@ -1329,6 +1360,9 @@ face:
   stack: Xếp chồng
   words: Chữ
 features:
+  browser:
+    _: 'Trình duyệt'
+    hint: 'Công cụ tìm kiếm, trang đã lưu và dữ liệu duyệt web'
   airplay:
     _: AirPlay
     hint: Phản chiếu từ Mac hoặc iPhone
@@ -3564,6 +3598,23 @@ weather:
 webaccess:
   address: Địa chỉ
   title: Truy cập web
+webapps:
+  group:
+    webapp: 'Ứng dụng web {{.N}}'
+  option:
+    icon:
+      default: 'Mặc định'
+  setting:
+    address:
+      _: 'Địa chỉ'
+      help: 'Trang mà ứng dụng mở, ví dụ example.com hoặc 192.168.1.20:3000; để trống sẽ gỡ ứng dụng'
+    icon:
+      _: 'Biểu tượng'
+      help: 'Biểu tượng trong Ứng dụng và dock; Mặc định dùng {{.Icon}}'
+    name:
+      _: 'Tên'
+      help: 'Tên ứng dụng trong Ứng dụng và dock; để trống dùng tên của trang'
+  title: 'Ứng dụng web'
 wifi:
   busy: Đang tham gia mạng khác
   failed: Không thể tham gia {{.Network}}

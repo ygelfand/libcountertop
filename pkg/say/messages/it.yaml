@@ -443,6 +443,37 @@ broadcast:
   nobody: Nessun dispositivo in ascolto
   talking: Rilascia per terminare
   title: Annuncio
+browser:
+  address: 'Cerca o scrivi un indirizzo'
+  app: 'Browser'
+  clear:
+    _: 'Cancella dati di navigazione'
+    hint: 'Esce da tutti i siti e riavvia il motore web; le pagine salvate restano'
+  cleared: 'Cancellati'
+  download:
+    refused: 'Qui i download non sono disponibili'
+  go: 'Vai'
+  group:
+    browser: 'Browser'
+  nothing: 'Apri una pagina e tocca la stella per tenerla qui'
+  ok: 'OK'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: 'Mostra come app'
+      full: 'Tutte e sei le app web sono in uso'
+      hint: 'In App e nel dock, a schermo intero senza barra degli indirizzi'
+    address: 'Indirizzo'
+    name: 'Nome'
+    remove: 'Rimuovi'
+  saved: 'Pagine salvate'
+  setting:
+    search:
+      _: 'Motore di ricerca'
 buttons:
   dynamic: Contenuto in riproduzione
   static: Volume principale
@@ -1329,6 +1360,9 @@ face:
   stack: Pila
   words: Parole
 features:
+  browser:
+    _: 'Browser'
+    hint: 'Motore di ricerca, pagine salvate e dati di navigazione'
   airplay:
     _: AirPlay
     hint: Duplica lo schermo da un Mac o iPhone
@@ -3565,6 +3599,23 @@ weather:
 webaccess:
   address: Indirizzo
   title: Accesso web
+webapps:
+  group:
+    webapp: 'App web {{.N}}'
+  option:
+    icon:
+      default: 'Predefinita'
+  setting:
+    address:
+      _: 'Indirizzo'
+      help: 'Pagina aperta dall’app, ad esempio example.com o 192.168.1.20:3000; vuoto rimuove l’app'
+    icon:
+      _: 'Icona'
+      help: 'Icona in App e nel dock; Predefinita usa {{.Icon}}'
+    name:
+      _: 'Nome'
+      help: 'Nome dell’app in App e nel dock; vuoto usa quello del sito'
+  title: 'App web'
 wifi:
   busy: Già in connessione a un'altra rete
   failed: Impossibile connettersi a {{.Network}}

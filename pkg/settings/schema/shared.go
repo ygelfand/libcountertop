@@ -52,6 +52,7 @@ type Shared struct {
 	Twitch          Twitch          `json:"twitch,omitzero"`
 	IPTV            IPTV            `json:"iptv,omitzero"`
 	Stremio         Stremio         `json:"stremio,omitzero"`
+	Browser         Browser         `json:"browser,omitzero"`
 }
 
 func DefaultShared() Shared {
@@ -75,6 +76,7 @@ func DefaultShared() Shared {
 		Idle:       DefaultIdle(),
 		IPTV:       DefaultIPTV(),
 		Stremio:    DefaultStremio(),
+		Browser:    DefaultBrowser(),
 		Lovelace:   DefaultLovelace(),
 		Mealie:     DefaultMealie(),
 		Media:      DefaultMedia(),
@@ -113,6 +115,7 @@ func (s Shared) Clone() Shared {
 	s.YouTubeAccounts = s.YouTubeAccounts.Clone()
 	s.IPTV = s.IPTV.Clone()
 	s.Stremio = s.Stremio.Clone()
+	s.Browser = s.Browser.Clone()
 	s.TV = s.TV.Clone()
 	s.Calendar = s.Calendar.Clone()
 	s.Media = s.Media.Clone()
@@ -169,6 +172,7 @@ type Sections[C any] struct {
 	Twitch          storage.Binding[C, Twitch]
 	IPTV            storage.Binding[C, IPTV]
 	Stremio         storage.Binding[C, Stremio]
+	Browser         storage.Binding[C, Browser]
 }
 
 func NewSections[C any](store func() *storage.Store[C], shared func(*C) *Shared) Sections[C] {
@@ -232,6 +236,7 @@ func NewSections[C any](store func() *storage.Store[C], shared func(*C) *Shared)
 		Twitch:  bind(store, shared, func(s *Shared) *Twitch { return &s.Twitch }),
 		IPTV:    bind(store, shared, func(s *Shared) *IPTV { return &s.IPTV }),
 		Stremio: bind(store, shared, func(s *Shared) *Stremio { return &s.Stremio }),
+		Browser: bind(store, shared, func(s *Shared) *Browser { return &s.Browser }),
 		Jellyfin: bind(
 			store,
 			shared,

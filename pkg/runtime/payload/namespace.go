@@ -1,42 +1,62 @@
 package payload
 
 import (
+	"encoding/json"
 	"errors"
-	"slices"
+	"fmt"
+	"path/filepath"
 )
 
 const marker = "__payload_namespace"
-
-const mountFields = 4
 
 // An empty Type binds Source onto Target.
 type Mount struct {
 	Source string
 	Target string
-	Type   string
-	Data   string
+	Type   string `json:",omitempty"`
+	Data   string `json:",omitempty"`
 }
 
-func namespaceArgs(mounts []Mount, path string, args []string) []string {
-	out := []string{marker}
-	for _, m := range mounts {
-		out = append(out, m.Source, m.Target, m.Type, m.Data)
-	}
-	out = append(out, "--", path)
-	return append(out, args...)
+// Box is all a program sees of the device, and the end of root's powers for it.
+type Box struct {
+	// Root is an empty folder to build the box on.
+	Root string
+	// Show are paths it can read, each at its own place.
+	Show []string
+	// Keep are folders it can also write.
+	Keep []string
+	// Devices are device files it can use.
+	Devices []string
+	Groups  []int
 }
 
-func parseNamespace(args []string) ([]Mount, []string, error) {
-	sep := slices.Index(args, "--")
-	if sep < 0 || sep%mountFields != 0 || sep == len(args)-1 {
-		return nil, nil, errors.New("payload: malformed namespace arguments")
+type namespace struct {
+	Mounts []Mount
+	Box    *Box `json:",omitempty"`
+}
+
+func namespaceArgs(n namespace, path string, args []string) ([]string, error) {
+	spec, err := json.Marshal(n)
+	if err != nil {
+		return nil, fmt.Errorf("payload: %w", err)
 	}
-	mounts := make([]Mount, 0, sep/mountFields)
-	for i := 0; i < sep; i += mountFields {
-		mounts = append(
-			mounts,
-			Mount{Source: args[i], Target: args[i+1], Type: args[i+2], Data: args[i+3]},
-		)
+	return append([]string{marker, string(spec), path}, args...), nil
+}
+
+func parseNamespace(args []string) (namespace, []string, error) {
+	var n namespace
+	if len(args) < 2 || args[1] == "" {
+		return n, nil, errors.New("payload: malformed namespace arguments")
 	}
-	return mounts, args[sep+1:], nil
+	if err := json.Unmarshal([]byte(args[0]), &n); err != nil {
+		return n, nil, fmt.Errorf("payload: malformed namespace: %w", err)
+	}
+	if b := n.Box; b != nil {
+		for _, p := range append(append([]string{b.Root}, b.Show...), append(b.Keep, b.Devices...)...) {
+			if !filepath.IsAbs(p) || filepath.Clean(p) != p || p == "/" {
+				return n, nil, fmt.Errorf("payload: %q has no place in a box", p)
+			}
+		}
+	}
+	return n, args[1:], nil
 }

@@ -373,6 +373,10 @@ func (l Lane) Drain()                  { l.e.ClearStream(l.stream) }
 func (l Lane) Speed(speed float64)     { l.e.SetSpeed(l.stream, speed, l.e.Rate, l.e.Channels) }
 func (l Lane) Heard() uint64           { return l.e.Heard(l.stream) }
 func (l Lane) Pulled() uint64          { return l.e.Pulled(l.stream) / uint64(l.e.Channels) }
+func (l Lane) Join(src Source)         { l.e.Join(l.stream, src) }
+func (l Lane) Leave(src Source)        { l.e.Leave(src) }
+
+func (l Lane) When(frame uint64) time.Time { return l.e.When(frame) }
 
 func (l Lane) Lead() time.Duration {
 	return time.Duration(l.Queued())*time.Second/time.Duration(l.e.Rate) + l.e.Latency()

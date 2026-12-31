@@ -443,6 +443,37 @@ broadcast:
   nobody: 沒有裝置能聽到
   talking: 放開即停止
   title: 廣播
+browser:
+  address: '搜尋或輸入網址'
+  app: '瀏覽器'
+  clear:
+    _: '清除瀏覽資料'
+    hint: '登出所有網站並重新啟動網頁引擎；已儲存的網頁會保留'
+  cleared: '已清除'
+  download:
+    refused: '這裡無法下載檔案'
+  go: '前往'
+  group:
+    browser: '瀏覽器'
+  nothing: '開啟網頁並點選星號，即可保留在這裡'
+  ok: '確定'
+  option:
+    search:
+      bing: Bing
+      duckduckgo: DuckDuckGo
+      google: Google
+  page:
+    app:
+      _: '顯示為應用程式'
+      full: '六個網頁應用程式都已使用'
+      hint: '顯示於應用程式與固定列，全螢幕且不含網址列'
+    address: '網址'
+    name: '名稱'
+    remove: '移除'
+  saved: '已儲存的網頁'
+  setting:
+    search:
+      _: '搜尋引擎'
 buttons:
   dynamic: 正在播放
   static: 主音量
@@ -1335,6 +1366,9 @@ face:
   stack: 堆疊
   words: 文字
 features:
+  browser:
+    _: '瀏覽器'
+    hint: '搜尋引擎、已儲存的網頁與瀏覽資料'
   airplay:
     _: AirPlay
     hint: 從 Mac 或 iPhone 鏡像
@@ -3582,6 +3616,23 @@ weather:
 webaccess:
   address: 位址
   title: 網頁存取
+webapps:
+  group:
+    webapp: '網頁應用程式 {{.N}}'
+  option:
+    icon:
+      default: '預設'
+  setting:
+    address:
+      _: '網址'
+      help: '應用程式開啟的網頁，例如 example.com 或 192.168.1.20:3000；留空會移除該應用程式'
+    icon:
+      _: '圖示'
+      help: '應用程式與固定列中的圖示；預設使用 {{.Icon}}'
+    name:
+      _: '名稱'
+      help: '應用程式在應用程式清單與固定列中的名稱；留空則使用網站名稱'
+  title: '網頁應用程式'
 wifi:
   busy: 已在連線其他網路
   failed: 無法連線至 {{.Network}}

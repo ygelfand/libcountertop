@@ -4,6 +4,7 @@ var Shared = Coverage{
 	Many: map[string][]string{
 		"Camera.Settings":      {"camera."},
 		"Dashboards.List":      {"customdashboards."},
+		"Browser.Apps":         {"webapps."},
 		"Doorbell.Doors":       {"doorbell.door"},
 		"Photos.Google.Albums": {"photos.google.album"},
 		"Home.Control":         {"home.control."},
@@ -221,6 +222,7 @@ var Shared = Coverage{
 		"IPTV.Password":             "iptv.password",
 		"IPTV.UserAgent":            "iptv.user_agent",
 		"Stremio.Addons":            "stremio.addons",
+		"Browser.Search":            "browser.search",
 		"Twitch.Chat":               "twitch.chat",
 		"Twitch.AdBlock":            "twitch.adblock",
 		"Twitch.Points":             "twitch.points",
@@ -335,6 +337,7 @@ var Shared = Coverage{
 		"Twitch.User":              "the Twitch user id the token belongs to",
 		"Twitch.Login":             "the Twitch login the token belongs to",
 		"Twitch.Name":              "the Twitch display name, shown in the Twitch settings",
+		"Browser.Pages":            "the pages saved in the Browser app, with the star",
 		"Stremio.Account":          "the Stremio account key, from signing in with a code on the Stremio app",
 		"Stremio.Email":            "the Stremio account's email, shown in the Stremio settings",
 		"Stremio.Watching":         "the Stremio videos stopped part-way, for the Continue watching row",

@@ -26,8 +26,9 @@ func TestConnectedServicesSplitsOffConnectivity(t *testing.T) {
 		"twitch":      "settings.features",
 		"iptv":        "settings.features",
 		"stremio":     "settings.features",
+		"browser":     "settings.features",
 		"appsections": "appsections.title", "apps": "appsections.title",
-		"customdashboards": "customdashboards.title",
+		"customdashboards": "customdashboards.title", "webapps": "webapps.title",
 	} {
 		if _, got, ok := placed(domain); !ok || got != want {
 			t.Errorf("%s sits in %q, want %q", domain, got, want)

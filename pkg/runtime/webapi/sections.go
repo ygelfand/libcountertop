@@ -41,13 +41,14 @@ var sections = []section{
 	{"home.title", tierInterface, []string{"home", "lovelace"}},
 	{"appsections.title", tierInterface, []string{"apps", "appsections"}},
 	{"customdashboards.title", tierInterface, []string{"customdashboards"}},
+	{"webapps.title", tierInterface, []string{"webapps"}},
 
 	{"voice.title", tierVoice, []string{"voice"}},
 	{"settings.assistants", tierVoice, []string{"assistants", "ring"}},
 
 	{"settings.features", tierApplications, []string{
 		"youtube", "tv", "calendar", "todo", "mealie", "jellyfin", "twitch", "iptv",
-		"stremio",
+		"stremio", "browser",
 	}},
 }
 

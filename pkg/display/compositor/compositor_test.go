@@ -374,3 +374,91 @@ func roundTrip(t *testing.T, cl *wlc.Client) {
 		t.Fatal(err)
 	}
 }
+
+type popupEvents struct{ done chan struct{} }
+
+func (popupEvents) Configure(_, _, _, _ int32) {}
+func (p popupEvents) PopupDone()               { p.done <- struct{}{} }
+func (popupEvents) Repositioned(uint32)        {}
+
+func TestAPopupIsClosedAsItOpensAndTheWindowStays(t *testing.T) {
+	cl, reg, g, opened := start(t, 640, 360)
+	_, win := openWindow(t, cl, reg, g, opened, "page")
+	comp := wlc.BindCompositor(cl, reg, g[wlc.CompositorInterface], 5)
+	wm := xdgclient.BindWmBase(cl, reg, g[xdgclient.WmBaseInterface], 5)
+	for i := range 3 {
+		place := wm.CreatePositioner()
+		place.SetSize(100, 40)
+		surface := comp.CreateSurface()
+		xs := wm.GetXdgSurface(surface)
+		p := xs.GetPopup(nil, place)
+		done := make(chan struct{}, 1)
+		p.Listener = popupEvents{done: done}
+		roundTrip(t, cl)
+		select {
+		case <-done:
+		default:
+			t.Fatalf("popup %d was left waiting", i+1)
+		}
+		p.Destroy()
+		xs.Destroy()
+		surface.Destroy()
+		place.Destroy()
+		roundTrip(t, cl)
+	}
+	if w, h := win.Size(); w != 640 || h != 360 {
+		t.Errorf("the window is %dx%d after the popups", w, h)
+	}
+}
+
+type sourceEvents struct{ cancelled chan struct{} }
+
+func (sourceEvents) Target(string)                         {}
+func (sourceEvents) Send(string, *os.File)                 {}
+func (s sourceEvents) Cancelled()                          { s.cancelled <- struct{}{} }
+func (sourceEvents) DndDropPerformed()                     {}
+func (sourceEvents) DndFinished()                          {}
+func (sourceEvents) Action(wlc.DataDeviceManagerDndAction) {}
+
+func TestCopiesAreKeptAndDragsEnd(t *testing.T) {
+	cl, reg, g, opened := start(t, 640, 360)
+	surface, _ := openWindow(t, cl, reg, g, opened, "page")
+	name, ok := g[wlc.DataDeviceManagerInterface]
+	if !ok {
+		t.Fatal("no clipboard and drag service is offered")
+	}
+	manager := wlc.BindDataDeviceManager(cl, reg, name, 3)
+	device := manager.GetDataDevice(wlc.BindSeat(cl, reg, g[wlc.SeatInterface], 7))
+	source := func() (*wlc.DataSource, chan struct{}) {
+		s := manager.CreateDataSource()
+		ended := make(chan struct{}, 1)
+		s.Listener = sourceEvents{cancelled: ended}
+		s.Offer("text/plain")
+		return s, ended
+	}
+	first, firstEnded := source()
+	device.SetSelection(first, 1)
+	roundTrip(t, cl)
+	if len(firstEnded) != 0 {
+		t.Error("a copy was thrown away as it was made")
+	}
+	second, secondEnded := source()
+	device.SetSelection(second, 2)
+	roundTrip(t, cl)
+	if len(firstEnded) != 1 || len(secondEnded) != 0 {
+		t.Errorf(
+			"after a second copy: first ended %d, second %d",
+			len(firstEnded),
+			len(secondEnded),
+		)
+	}
+	second.Destroy()
+	dragged, dragEnded := source()
+	device.StartDrag(dragged, surface, nil, 3)
+	roundTrip(t, cl)
+	if len(dragEnded) != 1 {
+		t.Error("a drag was left going")
+	}
+	device.Release()
+	roundTrip(t, cl)
+}
