@@ -245,6 +245,7 @@ func (a *App) nativeDash(w *gogui.Window, vw, vh, top, margin int, pal theme.The
 		}
 		layers = append(layers, a.weather.Layer(
 			w, r, l, vw, vh, float32(top), beside, a.behind(l.Backing, box, pal), pal,
+			a.o.OpenForecast,
 		))
 	}
 	return layers

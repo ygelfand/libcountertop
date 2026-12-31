@@ -58,6 +58,7 @@ var builtin = map[string]Section{
 	schema.AppShopping: SectionEveryday,
 	schema.AppRecipes:  SectionEveryday,
 	schema.AppRadar:    SectionEveryday,
+	schema.AppForecast: SectionEveryday,
 
 	schema.AppPlayer: SectionListen,
 	schema.AppMusic:  SectionListen,

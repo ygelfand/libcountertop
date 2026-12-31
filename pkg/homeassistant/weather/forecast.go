@@ -84,6 +84,10 @@ type Day struct {
 	Condition string
 	High      *float64
 	Low       *float64
+	Rain      *float64
+	Chance    *float64
+	Wind      *float64
+	UV        *float64
 }
 
 type daily struct {
@@ -142,7 +146,7 @@ func (w *Weather) Daily() []Day {
 	if due {
 		go w.fetchDaily(entity, kind)
 	}
-	return days
+	return w.toCurrent(entity).days(days)
 }
 
 func (w *Weather) fetchDaily(entity string, kind Kind) {
@@ -177,6 +181,30 @@ type entry struct {
 	temp      *float64
 	low       *float64
 	daytime   *bool
+	rain      *float64
+	chance    *float64
+	wind      *float64
+	uv        *float64
+}
+
+func most(a, b *float64) *float64 {
+	if a == nil || b != nil && *b > *a {
+		return b
+	}
+	return a
+}
+
+func sum(a, b *float64) *float64 {
+	if a == nil || b == nil {
+		return most(a, b)
+	}
+	v := *a + *b
+	return &v
+}
+
+func (d *Day) add(e entry) {
+	d.Rain, d.Chance = sum(d.Rain, e.rain), most(d.Chance, e.chance)
+	d.Wind, d.UV = most(d.Wind, e.wind), most(d.UV, e.uv)
 }
 
 func parseForecast(
@@ -192,6 +220,10 @@ func parseForecast(
 			Temperature *float64 `json:"temperature"`
 			Low         *float64 `json:"templow"`
 			Daytime     *bool    `json:"is_daytime"`
+			Rain        *float64 `json:"precipitation"`
+			Chance      *float64 `json:"precipitation_probability"`
+			Wind        *float64 `json:"wind_speed"`
+			UV          *float64 `json:"uv_index"`
 		} `json:"forecast"`
 	}
 	if err := json.Unmarshal(raw, &all); err != nil {
@@ -211,6 +243,10 @@ func parseForecast(
 			temp:      f.Temperature,
 			low:       f.Low,
 			daytime:   f.Daytime,
+			rain:      f.Rain,
+			chance:    f.Chance,
+			wind:      f.Wind,
+			uv:        f.UV,
 		})
 	}
 	switch kind {
@@ -221,7 +257,9 @@ func parseForecast(
 	}
 	out := make([]Day, 0, len(entries))
 	for _, e := range entries {
-		out = append(out, Day{Date: dateOf(e.at), Condition: e.condition, High: e.temp, Low: e.low})
+		day := Day{Date: dateOf(e.at), Condition: e.condition, High: e.temp, Low: e.low}
+		day.add(e)
+		out = append(out, day)
 	}
 	return out, nil
 }
@@ -249,6 +287,7 @@ func foldTwice(entries []entry) []Day {
 	for _, d := range order {
 		day := Day{Date: d}
 		for _, e := range by[d] {
+			day.add(e)
 			night := e.daytime != nil && !*e.daytime
 			switch {
 			case night:
@@ -275,6 +314,7 @@ func foldHourly(entries []entry) []Day {
 		day := Day{Date: d}
 		closest := -1
 		for _, e := range by[d] {
+			day.add(e)
 			if e.temp != nil {
 				t := *e.temp
 				if day.High == nil || t > *day.High {

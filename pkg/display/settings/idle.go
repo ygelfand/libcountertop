@@ -457,12 +457,71 @@ func (p *IdlePages) weatherPage(at weatherSpot) *shell.Page {
 		Build: func() ([]menu.Row, []func(int)) {
 			w := p.options.Preferences.IdleState().Weather
 			on, l := at.on(w), at.layout(w)
-			ranges := config.RadarRanges()
-			steps := menu.Steps(len(ranges))
 			rows := []menu.Row{
 				{Label: at.shown, Kind: menu.Toggle, On: on},
 				{Label: say.T("weather.look"), Kind: menu.Chevron, Value: l.Look.Label()},
 				{Label: say.T("weather.animate"), Kind: menu.Toggle, On: l.Animate},
+				{
+					Label: say.T("weather.themed"),
+					Hint:  say.T("weather.themed.hint"),
+					Kind:  menu.Toggle,
+					On:    l.Themed,
+				},
+				SegmentRow(say.T("weather.backing"), config.Backings(), l.Backing),
+				{
+					Label: say.T("weather.level"),
+					Hint:  say.T("weather.level.hint"),
+					Kind:  menu.Toggle,
+					On:    l.Level,
+				},
+			}
+			taps := []func(int){
+				func(int) { at.show(!on) },
+				p.makePage(func() shell.View { return p.WeatherLooks(read, at.set) }),
+				func(int) { at.set.SetAnimate(!l.Animate) },
+				func(int) { at.set.SetThemed(!l.Themed) },
+				SegmentPick(config.Backings(), at.set.SetBacking),
+				func(int) { at.set.SetLevel(!l.Level) },
+			}
+			placed, placing := Placing{
+				Positions: config.Positions(),
+				Aligns:    config.Aligns(),
+				Read:      func() config.Placement { return read().Placement },
+				Set:       at.set,
+			}.Rows(p.options.Shell)
+			return append(rows, placed...), append(taps, placing...)
+		},
+	}
+}
+
+// Weather is where the weather comes from and what it is used for.
+func (p *IdlePages) Weather() *shell.Page {
+	p.options.Weather.Fetch()
+	return &shell.Page{
+		Title: say.T("weather.title"),
+		Build: func() ([]menu.Row, []func(int)) {
+			w := p.options.Preferences.IdleState().Weather
+			ranges := config.RadarRanges()
+			steps := menu.Steps(len(ranges))
+			named := func(entity string) string {
+				if entity == "" {
+					return say.T("common.states.off")
+				}
+				return p.options.Weather.Title(entity)
+			}
+			rows := []menu.Row{
+				{
+					Label: say.T("weather.current"),
+					Kind:  menu.Chevron,
+					Value: named(w.Entity),
+					Open:  func() shell.View { return p.CurrentEntities() },
+				},
+				{
+					Label: say.T("weather.forecast"),
+					Kind:  menu.Chevron,
+					Value: named(p.options.Weather.ForecastEntity()),
+					Open:  func() shell.View { return p.ForecastEntities() },
+				},
 				{
 					Label: say.T("weather.setting.alerts"),
 					Hint:  say.T("weather.alerts.hint"),
@@ -482,70 +541,38 @@ func (p *IdlePages) weatherPage(at weatherSpot) *shell.Page {
 					Value: w.RadarRange.Label(),
 				},
 				{
-					Label: say.T("weather.themed"),
-					Hint:  say.T("weather.themed.hint"),
-					Kind:  menu.Toggle,
-					On:    l.Themed,
+					Label: say.T("weather.on_dashboard"),
+					Kind:  menu.Chevron,
+					Value: weatherShown(w.Dashboard, w.WeatherLayout),
+					Open:  func() shell.View { return p.DashboardWeather() },
 				},
-				SegmentRow(say.T("weather.backing"), config.Backings(), l.Backing),
 				{
-					Label: say.T("weather.level"),
-					Hint:  say.T("weather.level.hint"),
-					Kind:  menu.Toggle,
-					On:    l.Level,
+					Label: say.T("weather.on_saver"),
+					Kind:  menu.Chevron,
+					Value: weatherShown(w.Idle, w.SaverLayout()),
+					Open:  func() shell.View { return p.SaverWeather() },
 				},
 			}
-			taps := []func(int){
-				func(int) { at.show(!on) },
-				p.makePage(func() shell.View { return p.WeatherLooks(read, at.set) }),
-				func(int) { at.set.SetAnimate(!l.Animate) },
+			return rows, []func(int){
+				nil,
+				nil,
 				func(int) { p.options.Weather.SetAlerts(!w.Alerts) },
 				SegmentPick(config.RadarSources(), p.options.Weather.SetRadarSource),
 				func(level int) { p.options.Weather.SetRadarRange(ranges[steps.Index(level)]) },
-				func(int) { at.set.SetThemed(!l.Themed) },
-				SegmentPick(config.Backings(), at.set.SetBacking),
-				func(int) { at.set.SetLevel(!l.Level) },
+				nil,
+				nil,
 			}
-			placed, placing := Placing{
-				Positions: config.Positions(),
-				Aligns:    config.Aligns(),
-				Read:      func() config.Placement { return read().Placement },
-				Set:       at.set,
-			}.Rows(p.options.Shell)
-			return append(rows, placed...), append(taps, placing...)
 		},
 	}
 }
 
-func (p *IdlePages) WeatherEntities() *shell.Page {
+func (p *IdlePages) CurrentEntities() *shell.Page {
 	p.options.Weather.Fetch()
 	return &shell.Page{
-		Title: say.T("weather.entity"),
+		Title: say.T("weather.current"),
 		Build: func() ([]menu.Row, []func(int)) {
-			list, err, fetched := p.options.Weather.Offered()
-			switch {
-			case !fetched:
-				return []menu.Row{{Label: say.T("home.loading")}}, []func(int){nil}
-			case err != nil:
-				return []menu.Row{
-						{Label: say.T("home.failed"), Hint: err.Error()},
-						{Label: say.T("common.actions.retry")},
-					},
-					[]func(int){
-						nil,
-						func(int) { p.options.Weather.Fetch() },
-					}
-			case len(list) == 0:
-				return []menu.Row{{Label: say.T("weather.none")}}, []func(int){nil}
-			}
+			list, rows, taps := p.offered()
 			now := p.options.Preferences.IdleState().Weather.Entity
-			forecast := p.options.Weather.ForecastEntity()
-			rows := []menu.Row{{
-				Label: say.T("weather.forecast"),
-				Kind:  menu.Chevron,
-				Value: p.options.Weather.Title(forecast),
-			}}
-			taps := []func(int){func(int) { p.options.Shell.Push(p.ForecastEntities()) }}
 			for _, e := range list {
 				rows = append(rows, menu.Row{Label: e.Name, Hint: e.ID, Chosen: e.ID == now})
 				taps = append(taps, func(int) { p.options.Weather.SetEntity(e.ID) })
@@ -555,18 +582,31 @@ func (p *IdlePages) WeatherEntities() *shell.Page {
 	}
 }
 
+// offered is the weather entities to choose from, or the rows that say why there are none.
+func (p *IdlePages) offered() ([]ha.Entity, []menu.Row, []func(int)) {
+	list, err, fetched := p.options.Weather.Offered()
+	switch {
+	case !fetched:
+		return nil, []menu.Row{{Label: say.T("home.loading")}}, []func(int){nil}
+	case err != nil:
+		return nil, []menu.Row{
+				{Label: say.T("home.failed"), Hint: err.Error()},
+				{Label: say.T("common.actions.retry")},
+			},
+			[]func(int){nil, func(int) { p.options.Weather.Fetch() }}
+	case len(list) == 0:
+		return nil, []menu.Row{{Label: say.T("weather.none")}}, []func(int){nil}
+	}
+	return list, nil, nil
+}
+
 func (p *IdlePages) ForecastEntities() *shell.Page {
 	p.options.Weather.Fetch()
 	return &shell.Page{
 		Title: say.T("weather.forecast"),
 		Build: func() ([]menu.Row, []func(int)) {
-			list, _, fetched := p.options.Weather.Offered()
-			if !fetched {
-				return []menu.Row{{Label: say.T("home.loading")}}, []func(int){nil}
-			}
+			list, rows, taps := p.offered()
 			now := p.options.Weather.ForecastEntity()
-			var rows []menu.Row
-			var taps []func(int)
 			for _, e := range list {
 				kinds := weather.Kinds(e)
 				labels := make([]string, len(kinds))

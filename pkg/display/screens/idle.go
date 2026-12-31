@@ -160,7 +160,18 @@ func (a *App) idle(w *gogui.Window, v *idleview.View) gogui.View {
 		}
 		layers = append(
 			layers,
-			a.weather.Layer(w, forecast, l, vw, vh, 0, beside, a.behind(l.Backing, box, pal), pal),
+			a.weather.Layer(
+				w,
+				forecast,
+				l,
+				vw,
+				vh,
+				0,
+				beside,
+				a.behind(l.Backing, box, pal),
+				pal,
+				nil,
+			),
 		)
 	}
 	for n, slot := range slots {

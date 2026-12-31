@@ -19,6 +19,7 @@ func TestEveryBuiltInAppHasItsSection(t *testing.T) {
 			schema.AppShopping,
 			schema.AppRecipes,
 			schema.AppRadar,
+			schema.AppForecast,
 		},
 		SectionListen: {schema.AppPlayer, schema.AppMusic, schema.AppRadio},
 		SectionWatch: {schema.AppTV, schema.AppYouTube, schema.AppPlex, schema.AppJellyfin,

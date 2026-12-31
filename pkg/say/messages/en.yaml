@@ -3439,6 +3439,7 @@ weather:
   alerts:
     hint: Severe US weather warnings for your home, from the National Weather Service
   animate: Animate
+  app: Weather
   backing: Backing
   cond:
     clear-night: Clear
@@ -3456,7 +3457,9 @@ weather:
     sunny: Sunny
     windy: Windy
     windy-variant: Windy
+  current: Current conditions
   dashboard: Show on dashboard
+  dew: 'dew point {{.T}}'
   entity: Weather entity
   feels: Feels like {{.T}}
   forecast:
@@ -3467,8 +3470,14 @@ weather:
     twice_daily: Twice daily
   group:
     weather: Weather
+  gusts: 'gusts {{.N}}'
   humidity: Humidity {{.N}}%
   idle: Show on screen saver
+  lane:
+    humidity: Humidity
+    rain: Rain
+    uv: UV
+    wind: Wind
   level:
     _: Line up with clock
     hint: Sits level with the clock instead of at the edge of the screen
@@ -3480,7 +3489,15 @@ weather:
     icon: Icon
     stack: Stack
     words: Words
+  low: 'Low {{.T}}'
+  next:
+    dry: 'Dry by {{.T}}'
+    rain: 'Rain from {{.T}}'
+    snow: 'Snow from {{.T}}'
   none: No weather entities in Home Assistant
+  now: Now
+  on_dashboard: On the dashboard
+  on_saver: On the screen saver
   setting:
     alerts:
       _: Weather alerts
@@ -3554,10 +3571,13 @@ weather:
     themed:
       _: Themed dashboard weather colors
       help: Draws dashboard weather icons in theme colors instead of natural colors
+  sunrise: 'Sunrise {{.T}}'
+  sunset: 'Sunset {{.T}}'
   themed:
     _: Themed colors
     hint: 'Off uses natural colors: a yellow sun, gray clouds, blue rain'
   title: Weather
+  today: Today
   uv: UV {{.N}}
   wind: Wind {{.N}} {{.Unit}}
 webaccess:

@@ -23,6 +23,7 @@ const (
 	attrWind        = "wind_speed"
 	attrWindUnit    = "wind_speed_unit"
 	attrUV          = "uv_index"
+	attrRainUnit    = "precipitation_unit"
 )
 
 var attributes = []string{
@@ -64,6 +65,8 @@ type Weather struct {
 	entity   string
 	values   map[string]*states.Value
 	forecast daily
+	hourly   hourly
+	units    map[string]map[string]*states.Value
 
 	knobs *setting.Controls[schema.Weather]
 

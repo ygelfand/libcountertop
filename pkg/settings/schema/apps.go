@@ -50,6 +50,7 @@ const (
 	AppRadio      = "radio"
 	AppMusic      = "music"
 	AppRadar      = "radar"
+	AppForecast   = "forecast"
 	AppAlarms     = "alarms"
 	AppCameras    = "cameras"
 	AppLights     = "lights"

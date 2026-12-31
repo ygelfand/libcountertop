@@ -3419,6 +3419,7 @@ weather:
   alerts:
     hint: Unwetterwarnungen des US National Weather Service für dein Zuhause
   animate: Animieren
+  app: Wetter
   backing: Hintergrund
   cond:
     clear-night: Klar
@@ -3436,7 +3437,9 @@ weather:
     sunny: Sonnig
     windy: Windig
     windy-variant: Windig
+  current: Aktuelles Wetter
   dashboard: Im Dashboard zeigen
+  dew: 'Taupunkt {{.T}}'
   entity: Wetterentität
   feels: Gefühlt {{.T}}
   forecast:
@@ -3447,8 +3450,14 @@ weather:
     twice_daily: Zweimal täglich
   group:
     weather: Wetter
+  gusts: 'Böen {{.N}}'
   humidity: Luftfeuchtigkeit {{.N}} %
   idle: Im Bildschirmschoner zeigen
+  lane:
+    humidity: Luftfeuchte
+    rain: Regen
+    uv: UV
+    wind: Wind
   level:
     _: An der Uhr ausrichten
     hint: Sitzt auf Höhe der Uhr statt am Bildschirmrand
@@ -3460,7 +3469,15 @@ weather:
     icon: Symbol
     stack: Stapel
     words: Wörter
+  low: 'Tief {{.T}}'
+  next:
+    dry: 'Trocken ab {{.T}}'
+    rain: 'Regen ab {{.T}}'
+    snow: 'Schnee ab {{.T}}'
   none: Keine Wetterentitäten in Home Assistant
+  now: Jetzt
+  on_dashboard: Auf dem Dashboard
+  on_saver: Im Bildschirmschoner
   setting:
     alerts:
       _: Wetterwarnungen
@@ -3532,10 +3549,13 @@ weather:
     themed:
       _: Designfarben für das Dashboard-Wetter
       help: Zeichnet die Wettersymbole im Dashboard in Designfarben statt natürlichen Farben
+  sunrise: 'Sonnenaufgang {{.T}}'
+  sunset: 'Sonnenuntergang {{.T}}'
   themed:
     _: Designfarben
     hint: 'Aus nutzt natürliche Farben: gelbe Sonne, graue Wolken, blauer Regen'
   title: Wetter
+  today: Heute
   uv: UV {{.N}}
   wind: Wind {{.N}} {{.Unit}}
 webaccess:

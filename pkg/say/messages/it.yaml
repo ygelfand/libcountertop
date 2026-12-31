@@ -3423,6 +3423,7 @@ weather:
   alerts:
     hint: Allerte meteo gravi per la tua casa, dal National Weather Service
   animate: Animazione
+  app: Meteo
   backing: Sfondo
   cond:
     clear-night: Sereno
@@ -3440,7 +3441,9 @@ weather:
     sunny: Soleggiato
     windy: Ventoso
     windy-variant: Ventoso
+  current: Condizioni attuali
   dashboard: Mostra nella dashboard
+  dew: 'punto di rugiada {{.T}}'
   entity: Entità meteo
   feels: Percepita {{.T}}
   forecast:
@@ -3451,8 +3454,14 @@ weather:
     twice_daily: Due volte al giorno
   group:
     weather: Meteo
+  gusts: 'raffiche {{.N}}'
   humidity: Umidità {{.N}}%
   idle: Mostra nel salvaschermo
+  lane:
+    humidity: Umidità
+    rain: Pioggia
+    uv: UV
+    wind: Vento
   level:
     _: Allinea all'orologio
     hint: Alla stessa altezza dell'orologio invece che al bordo dello schermo
@@ -3464,7 +3473,15 @@ weather:
     icon: Icona
     stack: Pila
     words: Parole
+  low: 'Minima {{.T}}'
+  next:
+    dry: 'Asciutto dalle {{.T}}'
+    rain: 'Pioggia dalle {{.T}}'
+    snow: 'Neve dalle {{.T}}'
   none: Nessuna entità meteo in Home Assistant
+  now: Adesso
+  on_dashboard: Sulla dashboard
+  on_saver: Sul salvaschermo
   setting:
     alerts:
       _: Allerte meteo
@@ -3536,10 +3553,13 @@ weather:
     themed:
       _: Colori del tema per meteo dashboard
       help: Disegna le icone meteo della dashboard nei colori del tema invece che naturali
+  sunrise: 'Alba {{.T}}'
+  sunset: 'Tramonto {{.T}}'
   themed:
     _: Colori del tema
     hint: 'Se disattivato usa colori naturali: sole giallo, nuvole grigie, pioggia blu'
   title: Meteo
+  today: Oggi
   uv: UV {{.N}}
   wind: Vento {{.N}} {{.Unit}}
 webaccess:

@@ -3419,6 +3419,7 @@ weather:
   alerts:
     hint: Waarschuwingen voor zwaar weer in de VS van de National Weather Service voor je huis
   animate: Animeren
+  app: Weer
   backing: Achtergrond
   cond:
     clear-night: Helder
@@ -3436,7 +3437,9 @@ weather:
     sunny: Zonnig
     windy: Winderig
     windy-variant: Winderig
+  current: Huidige omstandigheden
   dashboard: Tonen op het dashboard
+  dew: 'dauwpunt {{.T}}'
   entity: Weerentiteit
   feels: Voelt als {{.T}}
   forecast:
@@ -3447,8 +3450,14 @@ weather:
     twice_daily: Twee keer per dag
   group:
     weather: Weer
+  gusts: 'windstoten {{.N}}'
   humidity: Luchtvochtigheid {{.N}}%
   idle: Tonen op de schermbeveiliging
+  lane:
+    humidity: Vochtigheid
+    rain: Regen
+    uv: UV
+    wind: Wind
   level:
     _: Uitlijnen met klok
     hint: Staat op gelijke hoogte met de klok in plaats van aan de schermrand
@@ -3460,7 +3469,15 @@ weather:
     icon: Pictogram
     stack: Stapel
     words: Woorden
+  low: 'Laagst {{.T}}'
+  next:
+    dry: 'Droog vanaf {{.T}}'
+    rain: 'Regen vanaf {{.T}}'
+    snow: 'Sneeuw vanaf {{.T}}'
   none: Geen weerentiteiten in Home Assistant
+  now: Nu
+  on_dashboard: Op het dashboard
+  on_saver: Op de screensaver
   setting:
     alerts:
       _: Weerwaarschuwingen
@@ -3532,10 +3549,13 @@ weather:
     themed:
       _: Themakleuren voor het dashboardweer
       help: Tekent de weerpictogrammen op het dashboard in themakleuren in plaats van natuurlijke kleuren
+  sunrise: 'Zonsopkomst {{.T}}'
+  sunset: 'Zonsondergang {{.T}}'
   themed:
     _: Themakleuren
     hint: 'Uit gebruikt natuurlijke kleuren: een gele zon, grijze wolken, blauwe regen'
   title: Weer
+  today: Vandaag
   uv: UV {{.N}}
   wind: Wind {{.N}} {{.Unit}}
 webaccess:

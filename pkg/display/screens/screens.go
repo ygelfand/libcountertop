@@ -192,7 +192,9 @@ type Options struct {
 	Alarms    alarmview.Alarms
 	OpenRadar func(*nws.Alert)
 
-	WeatherEntities  func() shell.View
+	OpenForecast func()
+
+	WeatherPage      func() shell.View
 	Todo             *todo.Todo
 	Calendar         *calendar.Calendar
 	CamerasPage      func() shell.View
@@ -311,28 +313,28 @@ func New(o Options) *App {
 		VideoLayers: o.VideoLayers,
 	})
 	a.home = homeview.New(homeview.Dependencies{
-		Engine:          o.Home,
-		Client:          o.HomeHA,
-		Adopted:         o.Adopted,
-		Name:            o.DeviceName,
-		Weather:         o.Weather,
-		WeatherEntities: o.WeatherEntities,
-		Todo:            o.Todo,
-		Calendar:        o.Calendar,
-		Cameras:         o.CamerasPage,
-		Doorbell:        o.DoorbellPage,
-		HomeAlarm:       o.HomeAlarmPage,
-		Thermostat:      o.ThermostatPage,
-		YouTubeTV:       o.YouTubeTVPage,
-		Shell:           o.Shell,
-		Logo:            esphomeLogo,
-		Marks:           settings.ModeMarks{Tessera: firmwareview.Mark, Native: a.logo},
-		Saver:           o.Saver,
-		Standby:         standby(o.Firmware),
-		Visuals:         o.Visuals,
-		Lovelace:        lovelaceRows(o.Lovelace),
-		Reload:          lovelaceReload(o.Lovelace),
-		UI:              o.UI,
+		Engine:      o.Home,
+		Client:      o.HomeHA,
+		Adopted:     o.Adopted,
+		Name:        o.DeviceName,
+		Weather:     o.Weather,
+		WeatherPage: o.WeatherPage,
+		Todo:        o.Todo,
+		Calendar:    o.Calendar,
+		Cameras:     o.CamerasPage,
+		Doorbell:    o.DoorbellPage,
+		HomeAlarm:   o.HomeAlarmPage,
+		Thermostat:  o.ThermostatPage,
+		YouTubeTV:   o.YouTubeTVPage,
+		Shell:       o.Shell,
+		Logo:        esphomeLogo,
+		Marks:       settings.ModeMarks{Tessera: firmwareview.Mark, Native: a.logo},
+		Saver:       o.Saver,
+		Standby:     standby(o.Firmware),
+		Visuals:     o.Visuals,
+		Lovelace:    lovelaceRows(o.Lovelace),
+		Reload:      lovelaceReload(o.Lovelace),
+		UI:          o.UI,
 	})
 	return a
 }

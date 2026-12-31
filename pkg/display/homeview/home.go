@@ -50,7 +50,7 @@ func (view *Renderer) homeRows() ([]menu.Row, []func(int)) {
 		says = wc.Entity
 	}
 	rows = append(rows, menu.Row{Label: say.T("weather.title"), Kind: menu.Chevron, Value: says})
-	taps = append(taps, func(int) { view.options.Shell.Push(view.options.WeatherEntities()) })
+	taps = append(taps, func(int) { view.options.Shell.Push(view.options.WeatherPage()) })
 	if t := view.options.Todo; t != nil {
 		list := say.T("common.states.off")
 		switch lists := t.Lists(); len(lists) {
@@ -396,28 +396,28 @@ type Client interface {
 	Probe()
 }
 type Dependencies struct {
-	Engine          *homecontrol.Engine
-	Client          Client
-	Adopted         func() bool
-	Name            func() string
-	Weather         storage.Section[schema.Weather]
-	WeatherEntities func() shell.View
-	Todo            *todo.Todo
-	Calendar        *calendar.Calendar
-	Cameras         func() shell.View
-	Doorbell        func() shell.View
-	HomeAlarm       func() shell.View
-	Thermostat      func() shell.View
-	YouTubeTV       func() shell.View
-	Shell           *shell.Shell
-	Logo            string
-	Marks           settings.ModeMarks
-	Saver           SaverMode
-	Standby         func() bool
-	Visuals         Visuals
-	Lovelace        func(home, saver bool) ([]menu.Row, []func(int))
-	Reload          func()
-	UI              *widgets.UI
+	Engine      *homecontrol.Engine
+	Client      Client
+	Adopted     func() bool
+	Name        func() string
+	Weather     storage.Section[schema.Weather]
+	WeatherPage func() shell.View
+	Todo        *todo.Todo
+	Calendar    *calendar.Calendar
+	Cameras     func() shell.View
+	Doorbell    func() shell.View
+	HomeAlarm   func() shell.View
+	Thermostat  func() shell.View
+	YouTubeTV   func() shell.View
+	Shell       *shell.Shell
+	Logo        string
+	Marks       settings.ModeMarks
+	Saver       SaverMode
+	Standby     func() bool
+	Visuals     Visuals
+	Lovelace    func(home, saver bool) ([]menu.Row, []func(int))
+	Reload      func()
+	UI          *widgets.UI
 }
 
 type SaverMode interface {

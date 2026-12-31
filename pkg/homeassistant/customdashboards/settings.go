@@ -127,7 +127,7 @@ var builtin = []string{
 	schema.AppDoorbell, schema.AppPhotos, schema.AppPlex, schema.AppJellyfin,
 	schema.AppTwitch, schema.AppRecipes, schema.AppThermostat, schema.AppTimers,
 	schema.AppHomeAlarm, schema.AppTV, schema.AppYouTube, schema.AppIPTV,
-	schema.AppCast,
+	schema.AppCast, schema.AppForecast,
 	schema.AppStremio,
 }
 

@@ -3438,6 +3438,7 @@ weather:
   alerts:
     hint: 來自美國國家氣象局的美國嚴重天氣警報，適用於您的住家
   animate: 動畫
+  app: 天氣
   backing: 背景
   cond:
     clear-night: 晴朗
@@ -3455,7 +3456,9 @@ weather:
     sunny: 晴朗
     windy: 有風
     windy-variant: 有風
+  current: 目前天氣
   dashboard: 顯示於儀表板
+  dew: '露點 {{.T}}'
   entity: 天氣實體
   feels: 體感 {{.T}}
   forecast:
@@ -3466,8 +3469,14 @@ weather:
     twice_daily: 每日兩次
   group:
     weather: 天氣
+  gusts: '陣風 {{.N}}'
   humidity: 濕度 {{.N}}%
   idle: 顯示於螢幕保護程式
+  lane:
+    humidity: 濕度
+    rain: 降雨
+    uv: 紫外線
+    wind: 風
   level:
     _: 與時鐘對齊
     hint: 與時鐘位於同一高度，而非貼齊螢幕邊緣
@@ -3479,7 +3488,15 @@ weather:
     icon: 圖示
     stack: 堆疊
     words: 文字
+  low: '低溫 {{.T}}'
+  next:
+    dry: '{{.T}} 起轉乾'
+    rain: '{{.T}} 起有雨'
+    snow: '{{.T}} 起有雪'
   none: Home Assistant 中沒有天氣實體
+  now: 現在
+  on_dashboard: 在儀表板上
+  on_saver: 在螢幕保護程式上
   setting:
     alerts:
       _: 天氣警報
@@ -3553,10 +3570,13 @@ weather:
     themed:
       _: 儀表板天氣主題配色
       help: 以主題色彩而非自然色彩繪製儀表板天氣圖示
+  sunrise: '日出 {{.T}}'
+  sunset: '日落 {{.T}}'
   themed:
     _: 主題配色
     hint: 關閉時使用自然色彩：黃色太陽、灰色雲朵、藍色雨滴
   title: 天氣
+  today: 今天
   uv: 紫外線 {{.N}}
   wind: 風速 {{.N}} {{.Unit}}
 webaccess:

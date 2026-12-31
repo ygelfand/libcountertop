@@ -71,6 +71,7 @@ func (v *View) Layer(
 	clock ui.Rect,
 	behind func(*gogui.ContainerCfg),
 	ink theme.Theme,
+	open func(),
 ) gogui.View {
 	size := style.Reach() * float32(0.5+l.Size.Share()*1.4)
 	margin := style.Reach() * 0.5
@@ -84,6 +85,14 @@ func (v *View) Layer(
 			cfg := gogui.ContainerCfg{Padding: gogui.NoPadding, Content: []gogui.View{shown}}
 			behind(&cfg)
 			shown = gogui.Column(cfg)
+		}
+		if open != nil {
+			shown = v.UI.Toolkit.Pressable(gogui.Column, gogui.ContainerCfg{
+				ID: "weather-open", Padding: gogui.NoPadding, Content: []gogui.View{shown},
+			}, func(e gogui.EventCtx) {
+				open()
+				e.Consume()
+			})
 		}
 	}
 	if row, ok := Beside(clock, l.Align, vw); ok && l.Level {

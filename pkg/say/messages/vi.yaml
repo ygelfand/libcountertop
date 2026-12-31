@@ -3422,6 +3422,7 @@ weather:
   alerts:
     hint: Cảnh báo thời tiết nguy hiểm tại Mỹ cho nhà bạn, từ National Weather Service
   animate: Hoạt ảnh
+  app: Thời tiết
   backing: Nền
   cond:
     clear-night: Quang
@@ -3439,7 +3440,9 @@ weather:
     sunny: Nắng
     windy: Gió
     windy-variant: Gió
+  current: Thời tiết hiện tại
   dashboard: Hiện trên bảng điều khiển
+  dew: 'điểm sương {{.T}}'
   entity: Thực thể thời tiết
   feels: Cảm giác như {{.T}}
   forecast:
@@ -3450,8 +3453,14 @@ weather:
     twice_daily: Hai lần mỗi ngày
   group:
     weather: Thời tiết
+  gusts: 'gió giật {{.N}}'
   humidity: Độ ẩm {{.N}}%
   idle: Hiện trên màn hình chờ
+  lane:
+    humidity: Độ ẩm
+    rain: Mưa
+    uv: UV
+    wind: Gió
   level:
     _: Căn ngang với đồng hồ
     hint: Nằm ngang hàng với đồng hồ thay vì sát mép màn hình
@@ -3463,7 +3472,15 @@ weather:
     icon: Biểu tượng
     stack: Xếp chồng
     words: Chữ
+  low: 'Thấp nhất {{.T}}'
+  next:
+    dry: 'Tạnh từ {{.T}}'
+    rain: 'Mưa từ {{.T}}'
+    snow: 'Tuyết từ {{.T}}'
   none: Không có thực thể thời tiết trong Home Assistant
+  now: Bây giờ
+  on_dashboard: Trên bảng điều khiển
+  on_saver: Trên trình bảo vệ màn hình
   setting:
     alerts:
       _: Cảnh báo thời tiết
@@ -3535,10 +3552,13 @@ weather:
     themed:
       _: Màu thời tiết theo giao diện trên bảng điều khiển
       help: Vẽ biểu tượng thời tiết trên bảng điều khiển bằng màu giao diện thay vì màu tự nhiên
+  sunrise: 'Mặt trời mọc {{.T}}'
+  sunset: 'Mặt trời lặn {{.T}}'
   themed:
     _: Màu theo giao diện
     hint: 'Tắt dùng màu tự nhiên: mặt trời vàng, mây xám, mưa xanh'
   title: Thời tiết
+  today: Hôm nay
   uv: UV {{.N}}
   wind: Gió {{.N}} {{.Unit}}
 webaccess:
