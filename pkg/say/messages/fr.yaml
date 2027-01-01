@@ -52,8 +52,8 @@ actions:
     set: 'Alarme réglée : {{.Alarm}}'
     snoozed: Alarme reportée
     stopped: Alarme arrêtée
-    target: Dites le nom de l'alarme, son heure ou prochaine alarme
-    time: Dites une heure, par exemple sept heures et demie, suivie si besoin de en semaine, le week-end, tous les jours ou de jours précis
+    target: Dites le nom de l'alarme, son heure ou « prochaine alarme »
+    time: Dites une heure, par exemple « sept heures et demie », suivie si besoin de « en semaine », « le week-end », « tous les jours » ou de jours précis
     weekdays: en semaine
     weekends: le week-end
     when: '{{.Day}} à {{.Clock}}'
@@ -72,7 +72,7 @@ actions:
     foreign: "{{.Peer}} n'est pas dans cette maison"
     sentence:
       call: (appelle|contacte) [le|la|les] {peer}
-      video: (appel vidéo|fais un appel vidéo|passe un appel vidéo) (avec|à) [le|la|les] {peer}
+      video: (appel vidéo|fais un appel vidéo|passe un appel vidéo) (avec [le|la|les]|à [la]|au|aux) {peer}
     unknown: Aucun appareil ne s'appelle {{.Peer}}
     unreachable: '{{.Peer}} est injoignable'
   call_answer:
@@ -124,8 +124,8 @@ actions:
         empty_today: Rien dans votre agenda aujourd'hui.
         empty_tomorrow: Rien dans votre agenda demain.
         none: "{{.Name}}, aucun agenda n'est configuré pour vous."
-        today: "Vous avez {{.Count}} événement{{if gt .Count 1}}s{{end}} aujourd'hui : {{range $i, $e := .Events}}{{if $i}}, {{end}}{{$e.Summary}}{{if $e.Time}} à {{$e.Time}}{{else}} toute la journée{{end}}{{end}}{{if .More}}, et {{.More}} de plus{{end}}."
-        tomorrow: 'Vous avez {{.Count}} événement{{if gt .Count 1}}s{{end}} demain : {{range $i, $e := .Events}}{{if $i}}, {{end}}{{$e.Summary}}{{if $e.Time}} à {{$e.Time}}{{else}} toute la journée{{end}}{{end}}{{if .More}}, et {{.More}} de plus{{end}}.'
+        today: 'Vous avez {{.Count}} événement{{if gt .Count 1}}s{{end}} aujourd''hui : {{range $i, $e := .Events}}{{if $i}}, {{end}}{{$e.Summary}}{{if $e.Time}} à {{$e.Time}}{{else}} toute la journée{{end}}{{end}}{{if .More}}, et {{.More}} autre{{if gt .More 1}}s{{end}}{{end}}.'
+        tomorrow: 'Vous avez {{.Count}} événement{{if gt .Count 1}}s{{end}} demain : {{range $i, $e := .Events}}{{if $i}}, {{end}}{{$e.Summary}}{{if $e.Time}} à {{$e.Time}}{{else}} toute la journée{{end}}{{end}}{{if .More}}, et {{.More}} autre{{if gt .More 1}}s{{end}}{{end}}.'
       failed: Désolé, cela n'a pas fonctionné.
       no_notify: '{{.Name}}, votre téléphone ne peut pas recevoir de notifications.'
       no_phone: "{{.Name}}, aucun téléphone n'est configuré pour vous."
@@ -148,21 +148,21 @@ actions:
     first: C'est la première étape
     found: 'Voici des recettes pour {{.Query}}'
     last: C'était la dernière étape
-    missing: "Pas de {{.Ingredient}} dans cette recette"
+    missing: '{{.Ingredient}} ne figure pas dans cette recette'
     none: Aucune recette ne correspond à {{.Query}}
     nosteps: Cette recette n'a pas d'étapes
     notimer: Cette étape n'a pas de minuteur
     sentence:
-      amount: quelle quantité de {ingredient} [faut-il|me faut-il]
-      amount_many: combien de {ingredient} [faut-il|me faut-il]
+      amount: quelle quantité (de|d') {ingredient} [faut-il|me faut-il]
+      amount_many: combien (de|d') {ingredient} [faut-il|me faut-il]
       cook: (cuisinons|préparons|je veux cuisiner|je veux préparer) {recipe}
       find: (trouve|cherche) (une recette|des recettes) (pour|avec) {recipe}
-      find_named: (trouve|cherche) [la|une] recette (de|du|des) {recipe}
+      find_named: (trouve|cherche) [la|une] recette (de|d'|du|de la|des) {recipe}
       next: étape suivante
       next_what: quelle est (l'étape suivante|la prochaine étape)
       previous: étape précédente
       repeat: (répète|relis|lis) l'étape
-      show: (montre|affiche) la recette (de|du|des|pour) {recipe}
+      show: (montre|affiche) la recette (de|d'|du|de la|des|pour) {recipe}
       timer: (démarre|lance) le minuteur de l'étape
     showing: 'Voici la recette : {{.Recipe}}'
     step: 'Étape {{.N}} sur {{.Of}} : {{.Text}}'
@@ -498,7 +498,7 @@ calendar:
   location: Lieu
   minute: Minute
   minutes: '{{.N}} min'
-  more: +{{.N}} de plus
+  more: +{{.N}} autres
   needs:
     title: Saisissez un titre
   none: Aucun agenda dans Home Assistant
@@ -750,7 +750,7 @@ camera:
       help: Effet de couleur appliqué par le HAL de la caméra, dans la liste du fabricant
     ev:
       _: Correction d'exposition
-      help: Pas de correction d'exposition, dans la plage annoncée par la caméra
+      help: Crans de correction d'exposition, dans la plage annoncée par la caméra
     framerate:
       _: Fréquence d'images
       help: Fréquence fixe du capteur quand la fréquence automatique est désactivée, ramenée à une valeur prise en charge
@@ -848,7 +848,7 @@ cast:
   entity:
     bundle: Cast bundle
     forecast: Cast forecast
-    forecast_id: Identité Cast forecast
+    forecast_id: Identité Forecast (Cast)
     multizone: Groupes d'enceintes Cast
     oracle: Cast oracle
     receiver: Récepteur Cast
@@ -883,7 +883,7 @@ cast:
       help: URL d'un service de signature Forecast, utilisé quand Bundle ne donne rien et qu'Oracle est vide
     forecast_id:
       _: Identité Forecast
-      help: Adresse MAC d'identité ; vide utilise celle par défaut
+      help: Adresse MAC d'identité ; si vide, celle par défaut est utilisée
     multizone:
       _: Groupes d'enceintes
       help: Rejoint les groupes d'enceintes Google Home et se lie à une maison ; nécessite Forecast
@@ -958,7 +958,7 @@ clock:
       help: Place l'horloge du tableau de bord à gauche, au centre ou à droite
     backing:
       _: Fond de l'horloge
-      help: Dessine rien, une ombre douce ou une carte derrière l'horloge du tableau de bord
+      help: 'Affiche derrière l''horloge du tableau de bord : rien, une ombre douce ou une carte'
     color:
       _: Couleur de l'horloge
       help: "Couleur de l'horloge du tableau de bord : celle du thème ou une couleur fixe"
@@ -976,7 +976,7 @@ clock:
       help: Place l'horloge du tableau de bord en haut, au centre ou en bas
     size:
       _: Taille de l'horloge
-      help: Taille de l'horloge du tableau de bord, de nano à grande, en part de sa zone
+      help: Taille de l'horloge du tableau de bord, de nano à grande, en proportion de sa zone
   title: Horloge
   zone: Fuseau horaire
 common:
@@ -985,11 +985,11 @@ common:
     retry: Réessayer
     save: Enregistrer
   date:
-    long: '{{.Weekday}} {{.Day}} {{.Month}}'
-    month_day: '{{.Day}} {{.Month}}'
+    long: '{{.Weekday}} {{if eq .Day 1}}1er{{else}}{{.Day}}{{end}} {{.Month}}'
+    month_day: '{{if eq .Day 1}}1er{{else}}{{.Day}}{{end}} {{.Month}}'
     month_year: '{{.Month}} {{.Year}}'
-    short: '{{.Day}} {{.ShortMonth}}'
-    short_weekday: '{{.ShortWeekday}} {{.Day}} {{.ShortMonth}}'
+    short: '{{if eq .Day 1}}1er{{else}}{{.Day}}{{end}} {{.ShortMonth}}'
+    short_weekday: '{{.ShortWeekday}} {{if eq .Day 1}}1er{{else}}{{.Day}}{{end}} {{.ShortMonth}}'
   day:
     fri: Vendredi
     mon: Lundi
@@ -1073,7 +1073,7 @@ customdashboards:
   setting:
     app:
       _: Identifiant de l'app
-      help: Identifiant pour l'action d'ouverture, en minuscules, chiffres, - et _ ; vide utilise {{.ID}}
+      help: 'Identifiant pour l''action d''ouverture : lettres minuscules, chiffres, - et _ ; vide utilise {{.ID}}'
     dashboard:
       _: Tableau de bord
       help: Tableau de bord Home Assistant ou Tessera ouvert par l'app ; Aucun retire l'app
@@ -1087,7 +1087,7 @@ customdashboards:
       _: Nom
       help: Nom de l'app dans Apps et le dock
     tessera:
-      _: Pages Tessera sans choisir le tableau de bord Tessera
+      _: Prendre en charge les pages Tessera sans le tableau de bord Tessera
     view:
       _: Vue
       help: Vue du tableau de bord ou page de Tessera à ouvrir ; vide ouvre la première
@@ -1328,8 +1328,8 @@ doorbell:
     camera: Pas de vidéo en direct pour cette sonnette
     decoder: Cet écran ne peut pas lire la vidéo de cette sonnette
     fallback: Vidéo de Home Assistant, sans la voix
-    lock: 'Impossible de changer la serrure : {{.Why}}'
-    lost: Sonnette perdue, nouvel essai
+    lock: 'Impossible d''actionner la serrure : {{.Why}}'
+    lost: Connexion à la sonnette perdue, nouvel essai
     nocamera: Choisissez une caméra Home Assistant
     nopassword: Saisissez le mot de passe de la sonnette
     other: Une autre sonnette répond à cette adresse
@@ -1588,7 +1588,7 @@ home:
     all:
       'off': Tout éteint
       'on': Tout allumé
-    area: '{{.N}} sur {{.Of}} allumés'
+    area: '{{.N}} sur {{.Of}} allumé{{if gt .N 1}}s{{end}}'
     level: '{{.N}} %'
   title: Maison
   unconnected:
@@ -1701,7 +1701,7 @@ homealarm:
     time: Heure locale
   recent: Récent
   refused: Home Assistant a refusé
-  rehearsal: Répétition, rien n'est envoyé
+  rehearsal: Simulation, rien n'est envoyé
   sending: Envoi…
   setting:
     arming:
@@ -1735,7 +1735,7 @@ homealarm:
         _: Afficher une fois armée ou désarmée
         help: Ouvre l'écran d'alarme quand la centrale vient d'être armée ou désarmée
       sound:
-        _: Son armée et désarmée
+        _: Son d'armement et de désarmement
         help: Son joué une fois quand la centrale vient d'être armée ou désarmée
     tab:
       _: Onglet du tableau de bord
@@ -1781,7 +1781,7 @@ homealarm:
     trouble: Problème
   zones:
     _: Zones
-    count: '{{.Secure}} sûres / {{.Open}} ouvertes'
+    count: '{{.Secure}} sécurisées / {{.Open}} ouvertes'
     page: Zones {{.From}}–{{.To}} / {{.Of}}
     shown: '{{.N}} sur {{.Of}}'
 hours:
@@ -1825,10 +1825,10 @@ idle:
       help: "Ce qu'il y a derrière l'horloge de l'écran de veille : rien, une ombre ou une carte"
     face:
       _: Cadran de veille
-      help: Cadran dessiné sur l'écran de veille ; Aucun n'affiche pas d'horloge
+      help: Cadran dessiné sur l'écran de veille ; Aucun masque l'horloge
     media:
       _: Fermer le lecteur en pause après
-      help: Arrête un lecteur audio ou vidéo en pause après ce délai ; Jamais le laisse
+      help: Arrête un lecteur audio ou vidéo en pause après ce délai ; Jamais le laisse ouvert
     night:
       _: Mode nuit
       after:
@@ -2011,8 +2011,8 @@ jellyfin:
   hours_minutes: '{{.H}} h {{.M}} min'
   categories: Catégories
   library: Médiathèque
-  mark_unwatched: Marquer non vu
-  mark_watched: Marquer vu
+  mark_unwatched: Marquer comme non vu
+  mark_watched: Marquer comme vu
   minutes: '{{.N}} min'
   nothing: Aucun résultat
   recommended: Recommandés
@@ -2117,7 +2117,7 @@ lovelace:
       _: Vue
       help: Vue du tableau de bord Home Assistant à ouvrir ; vide ouvre la première
   theme:
-    default: Par défaut de Home Assistant
+    default: Thème par défaut de Home Assistant
   unreachable:
     _: Home Assistant est injoignable
     retry: Nouvel essai automatique · touchez pour essayer maintenant
@@ -2127,7 +2127,7 @@ mealie:
   setting:
     server:
       _: Serveur Mealie
-      help: Adresse du serveur Mealie lu par l'app Recettes ; http est utilisé si rien n'est précisé
+      help: Adresse du serveur Mealie lu par l'app Recettes ; http est utilisé si aucun protocole n'est précisé
     token:
       _: Jeton API Mealie
       help: Jeton API créé dans Mealie, dans les jetons API de votre profil ; les recettes et favoris sont lus avec cet utilisateur
@@ -2155,13 +2155,13 @@ media:
       help: Le lecteur YouTube passe à la vidéo suivante à la fin de chacune
     background:
       _: Lecture en arrière-plan
-      help: Quitter la page vidéo garde la lecture avec la carte du lecteur au lieu de l'arrêter
+      help: Quand vous quittez la page vidéo, la lecture continue dans la carte du lecteur au lieu de s'arrêter
     buttons:
       _: Boutons de volume
       help: Volume principal règle le volume général ; Ce qui est en lecture règle celui de ce qui est affiché ou joué
     duck:
       _: Niveau d'atténuation
-      help: Niveau en dB auquel les médias baissent pendant l'assistant, les appels et les alarmes, de -40 à -3
+      help: Niveau en dB auquel les médias baissent pendant les réponses de l'assistant, les appels et les alarmes, de -40 à -3
     mini:
       _: Mini-lecteur
       help: Affiche une petite barre de lecture quand un média joue sans page ouverte
@@ -2270,11 +2270,11 @@ network:
   setting:
     home_key:
       _: Clé de la maison
-      help: Clé partagée que les appareils proches doivent aussi avoir pour être reconnus comme de cette maison
+      help: Clé partagée que les appareils proches doivent aussi avoir pour être reconnus comme appartenant à cette maison
     home_url:
       _: URL de Home Assistant
       example: http://homeassistant.local:8123
-      help: Adresse utilisée par cet appareil pour Home Assistant ; vide la trouve par mDNS
+      help: Adresse utilisée par cet appareil pour Home Assistant ; si vide, elle est détectée par mDNS
     verify:
       _: Vérifier les certificats
       help: Vérifie les certificats TLS des téléchargements et requêtes web de l'appareil
@@ -2446,7 +2446,7 @@ photos:
     key: Mauvaise clé API
     old: 'Immich {{.Version}} : version 3.2 ou plus récente requise'
     permission: "La clé API nécessite {{.Name}}"
-    unknown: Rien ne s'appelle {{.Name}}
+    unknown: 'Introuvable : {{.Name}}'
     unreachable: Le serveur est injoignable
 phototransition:
   cut: Aucune
@@ -2689,7 +2689,7 @@ rings:
   kind:
     access: Accès
     cameras: Caméras
-    climate: Climat
+    climate: Thermostats
     covers: Volets
     fans: Ventilateurs
     lights: Lumières
@@ -2708,7 +2708,7 @@ rings:
     _: Détails
     left: Gauche / haut
     right: Droite / bas
-  summary: '{{.On}} allumés · {{.N}} appareil{{if gt .N 1}}s{{end}}'
+  summary: '{{.On}} allumé{{if gt .On 1}}s{{end}} · {{.N}} appareil{{if gt .N 1}}s{{end}}'
 rtsp:
   entity:
     audio: Audio RTSP
@@ -2782,8 +2782,8 @@ screen:
       _: Verrouillage des paramètres
       help: Code PIN de 4 à 8 chiffres demandé avant d'ouvrir les paramètres ; vide ne verrouille pas
     marks:
-      _: Marques de confidentialité
-      help: Affiche des marques à l'écran quand le microphone est coupé ou la caméra bloquée
+      _: Indicateurs de confidentialité
+      help: Affiche des indicateurs à l'écran quand le microphone est coupé ou la caméra bloquée
     size:
       _: Taille
       help: Échelle de l'interface, de mini à très grande ; non définie, elle suit l'appareil
@@ -2878,7 +2878,7 @@ stream:
 stremio:
   genre:
     all: Tous les genres
-  remaining: '{{.Left}} restantes'
+  remaining: Reste {{.Left}}
   short: S{{.S}} E{{.E}}
   watching: Reprendre
   account:
@@ -3472,7 +3472,7 @@ weather:
     dismiss: Ignorer
     until: Jusqu'à {{.T}}
   alerts:
-    hint: Alertes météo graves aux États-Unis pour votre domicile, du National Weather Service
+    hint: Alertes météo graves aux États-Unis pour votre domicile, fournies par le National Weather Service
   animate: Animer
   app: Météo
   backing: Fond
@@ -3515,7 +3515,7 @@ weather:
     wind: Vent
   level:
     _: Aligner avec l'horloge
-    hint: À la hauteur de l'horloge au lieu du bord de l'écran
+    hint: Se place à la hauteur de l'horloge plutôt qu'au bord de l'écran
   look:
     _: Aspect
     card: Carte
@@ -3545,7 +3545,7 @@ weather:
       help: Anime l'icône météo du tableau de bord
     backing:
       _: Fond de la météo du tableau de bord
-      help: Dessine rien, une ombre douce ou une carte derrière la météo du tableau de bord
+      help: 'Affiche derrière la météo du tableau de bord : rien, une ombre douce ou une carte'
     dashboard:
       _: Météo sur le tableau de bord
       help: Affiche la météo actuelle sur le tableau de bord
@@ -3584,7 +3584,7 @@ weather:
         help: Anime l'icône météo de l'écran de veille
       backing:
         _: Fond de la météo de l'écran de veille
-        help: Dessine rien, une ombre douce ou une carte derrière la météo de l'écran de veille
+        help: 'Affiche derrière la météo de l''écran de veille : rien, une ombre douce ou une carte'
       level:
         _: Aligner la météo de l'écran de veille avec l'horloge
         help: Met la météo de l'écran de veille à la hauteur de l'horloge, sans tenir compte de sa position verticale
