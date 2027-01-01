@@ -19,6 +19,10 @@ func MulAddTiled(dst, src, w []float32) { mulAddTiledGo(dst, src, w) }
 
 func Mul(dst, a, b []float32) { mulGo(dst, a, b) }
 
+func Floor(dst, a []float32, least float32) { floorGo(dst, a, least) }
+
+func LeakyReLU(dst, a []float32, alpha float32) { leakyGo(dst, a, alpha) }
+
 func Dot4x4(x []float32, xs int, w []float32, ws int, n int) (out [16]float32) {
 	dot4x4Go(&out, x, xs, w, ws, n)
 	return out

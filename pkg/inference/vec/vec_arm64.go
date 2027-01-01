@@ -34,6 +34,10 @@ func Add(dst, a, b []float32) { addGo(dst, a, b) }
 
 func Mul(dst, a, b []float32) { mulGo(dst, a, b) }
 
+func Floor(dst, a []float32, least float32) { floorGo(dst, a, least) }
+
+func LeakyReLU(dst, a []float32, alpha float32) { leakyGo(dst, a, alpha) }
+
 func MulAddTiled(dst, src, w []float32) { mulAddTiledGo(dst, src, w) }
 
 func MulAdd(dst, a, b []float32) {

@@ -4,8 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/zserge/microwakeword/audiofrontend"
-
+	"github.com/ygelfand/libcountertop/pkg/inference/microfrontend"
 	"github.com/ygelfand/libcountertop/pkg/inference/tflite"
 )
 
@@ -27,7 +26,7 @@ const (
 
 type Detector struct {
 	in *tflite.Interpreter
-	fe *audiofrontend.Frontend
+	fe *microfrontend.Frontend
 
 	pending []int16
 	frames  []float32
@@ -60,13 +59,12 @@ func NewDetector(path string) (*Detector, error) {
 	}
 	return &Detector{
 		in: in,
-		fe: audiofrontend.New(audiofrontend.Config{
-			SampleRate:   rate,
-			WindowSizeMs: windowMs,
-			StepSizeMs:   stepMs,
-			NumChannels:  channels,
-			LowerFreq:    lowerHz,
-			UpperFreq:    upperHz,
+		fe: microfrontend.New(microfrontend.Config{
+			Rate:     rate,
+			WindowMs: windowMs,
+			Channels: channels,
+			Lower:    lowerHz,
+			Upper:    upperHz,
 		}),
 	}, nil
 }
@@ -76,7 +74,7 @@ func (d *Detector) Process(samples []int16) (float64, bool, error) {
 	var best float64
 	scored := false
 	for len(d.pending) >= window {
-		for _, v := range d.fe.ProcessFrame(d.pending[:window]) {
+		for _, v := range d.fe.Process(d.pending[:window]) {
 			d.frames = append(d.frames, float32(v)/logScale)
 		}
 		d.pending = d.pending[step:]

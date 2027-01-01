@@ -44,6 +44,23 @@ func dot4x4Go(out *[16]float32, x []float32, xs int, w []float32, ws int, n int)
 	}
 }
 
+func floorGo(dst, a []float32, least float32) {
+	a = a[:len(dst)]
+	for i, v := range a {
+		dst[i] = max(v, least)
+	}
+}
+
+func leakyGo(dst, a []float32, alpha float32) {
+	a = a[:len(dst)]
+	for i, v := range a {
+		if v < 0 {
+			v *= alpha
+		}
+		dst[i] = v
+	}
+}
+
 func mulAddTiledGo(dst, src, w []float32) {
 	c := len(w)
 	src = src[:len(dst)]

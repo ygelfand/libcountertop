@@ -30,6 +30,21 @@ func TestNEONAndVFPAgree(t *testing.T) {
 	}
 }
 
+func TestTheRestOfADot4x4MatchesTheGoImplementation(t *testing.T) {
+	for n := range 4 {
+		x, w := random(40, uint64(n)+13000), random(40, uint64(n)+14000)
+		var got, want [16]float32
+		for i := range got {
+			got[i], want[i] = float32(i)/7, float32(i)/7
+		}
+		dot4x4Rest(&got, x, 9, w, 10, n)
+		dot4x4Go(&want, x, 9, w, 10, n)
+		if got != want {
+			t.Errorf("n=%d: %v, want %v", n, got, want)
+		}
+	}
+}
+
 func BenchmarkDotVFP(b *testing.B) {
 	for _, n := range []int{32, 64, 512, 1024} {
 		x, y := random(n, 1), random(n, 2)

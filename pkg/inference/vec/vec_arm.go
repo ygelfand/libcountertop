@@ -53,11 +53,60 @@ func Dot4x4(x []float32, xs int, w []float32, ws int, n int) (out [16]float32) {
 	} else {
 		m = 0
 	}
-	if m < n {
+	switch {
+	case m == n:
+	case n-m < 4:
+		dot4x4Rest(&out, x[m:], xs, w[m:], ws, n-m)
+	default:
 		dot4x4Go(&out, x[m:], xs, w[m:], ws, n-m)
 	}
 	return out
 }
+
+// dot4x4Rest is dot4x4Go for an n under 4, where dotGo adds in plain order.
+func dot4x4Rest(out *[16]float32, x []float32, xs int, w []float32, ws int, n int) {
+	for i := range 4 {
+		xr := x[i*xs:][:n]
+		for j := range 4 {
+			wr := w[j*ws:][:n]
+			var s float32
+			for t, v := range xr {
+				s += v * wr[t]
+			}
+			out[i*4+j] += s
+		}
+	}
+}
+
+// Floor is a with every value under least raised to it.
+func Floor(dst, a []float32, least float32) {
+	a = a[:len(dst)]
+	m := len(dst) &^ 3
+	if neon && m > 0 {
+		floorNEON(&dst[0], &a[0], m, least)
+	} else {
+		m = 0
+	}
+	floorGo(dst[m:], a[m:], least)
+}
+
+// LeakyReLU is a with every value under zero scaled by alpha.
+func LeakyReLU(dst, a []float32, alpha float32) {
+	a = a[:len(dst)]
+	m := len(dst) &^ 3
+	if neon && m > 0 {
+		leakyNEON(&dst[0], &a[0], m, alpha)
+	} else {
+		m = 0
+	}
+	leakyGo(dst[m:], a[m:], alpha)
+}
+
+//go:noescape
+func floorNEON(dst, a *float32, n int, least float32)
+
+//go:noescape
+func leakyNEON(dst, a *float32, n int, alpha float32)
 
 //go:noescape
 func dot4x4NEON(x0, x1, x2, x3, w0, w1, w2, w3 *float32, n int, out *[16]float32)

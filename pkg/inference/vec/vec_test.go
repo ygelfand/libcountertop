@@ -203,6 +203,39 @@ func TestAddAndMulAgreeWithTheGoImplementation(t *testing.T) {
 	}
 }
 
+func TestFloorAndLeakyReLUMatchTheGoImplementation(t *testing.T) {
+	special := []float32{
+		0, float32(math.Copysign(0, -1)), -0.4, 0.4, 1e-30, -1e-30, math.MaxFloat32,
+		-math.MaxFloat32, float32(math.Inf(1)), float32(math.Inf(-1)),
+	}
+	for _, n := range lengths {
+		a := random(n, uint64(n)+12000)
+		for i := range min(n, len(special)) {
+			a[n-1-i] = special[i]
+		}
+		for _, v := range []float32{-0.4, 0, 0.2, 1.5} {
+			for name, pair := range map[string][2]func(dst, a []float32, v float32){
+				"floor": {Floor, floorGo},
+				"leaky": {LeakyReLU, leakyGo},
+			} {
+				got, want := make([]float32, n+1), make([]float32, n)
+				got[n] = 42
+				pair[0](got[:n], a, v)
+				pair[1](want, a, v)
+				for i := range want {
+					if math.Float32bits(got[i]) != math.Float32bits(want[i]) {
+						t.Fatalf("%s %v n=%d index %d of %v: %v, want %v",
+							name, v, n, i, a[i], got[i], want[i])
+					}
+				}
+				if got[n] != 42 {
+					t.Fatalf("%s n=%d: wrote past the end", name, n)
+				}
+			}
+		}
+	}
+}
+
 func TestMulAddTiledRepeatsTheWeights(t *testing.T) {
 	for _, c := range []int{4, 8, 12, 36, 72, 5} {
 		for _, rows := range []int{1, 2, 7} {

@@ -116,6 +116,14 @@ func divRun(dst, a, b []float32, sa, sb int) {
 }
 
 func maxRun(dst, a, b []float32, sa, sb int) {
+	switch {
+	case sa == 1 && sb == 0:
+		vec.Floor(dst, a, b[0])
+		return
+	case sa == 0 && sb == 1:
+		vec.Floor(dst, b, a[0])
+		return
+	}
 	for j := range dst {
 		dst[j] = max(a[j*sa], b[j*sb])
 	}
@@ -256,15 +264,9 @@ func compare(f func(a, b float32) bool) kernel {
 }
 
 func leakyRelu(o *OpDesc, in, out []*Tensor) error {
-	alpha := o.alpha
 	x, y := in[0], out[0]
 	y.resize(x.Shape)
-	for i, v := range x.F32 {
-		if v < 0 {
-			v *= alpha
-		}
-		y.F32[i] = v
-	}
+	vec.LeakyReLU(y.F32, x.F32, o.alpha)
 	return nil
 }
 
