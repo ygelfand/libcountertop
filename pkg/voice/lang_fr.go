@@ -72,9 +72,29 @@ func (french) Numbers(words []string) []string {
 }
 
 func frenchNumber(words []string) (value, used int) {
-	if words[0] == "cent" {
-		return 100, 1
+	if words[0] == "cent" || words[0] == "cents" {
+		value, used = 100, 1
+	} else {
+		value, used = frenchBelowHundred(words)
+		if used == 0 {
+			return 0, 0
+		}
+		if used < len(words) && (words[used] == "cent" || words[used] == "cents") &&
+			value >= 2 && value <= 9 {
+			value, used = value*100, used+1
+		} else {
+			return value, used
+		}
 	}
+	if used < len(words) {
+		if rest, n := frenchBelowHundred(words[used:]); n > 0 {
+			value, used = value+rest, used+n
+		}
+	}
+	return value, used
+}
+
+func frenchBelowHundred(words []string) (value, used int) {
 	base, ok := frenchTens[words[0]]
 	i := 1
 	if !ok && len(words) > 1 && words[0] == "quatre" &&
