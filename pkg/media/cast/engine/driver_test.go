@@ -33,6 +33,11 @@ func TestFindDriver(t *testing.T) {
 			[]string{"libEGL_mtk.so", "libGLESv1_CM_mtk.so", "libGLESv2_mtk.so"},
 			Driver{EGL: "libEGL_mtk.so", GLES: "libGLESv2_mtk.so"},
 		},
+		{
+			"mtk with meow",
+			[]string{"libEGL_mtk.so", "libGLES_meow.so", "libGLESv1_CM_mtk.so", "libGLESv2_mtk.so", "libMEOW_trace.so"},
+			Driver{EGL: "libEGL_mtk.so", GLES: "libGLESv2_mtk.so"},
+		},
 		{"mali", []string{"egl.cfg", "libGLES_mali.so"}, Driver{EGL: "libGLES_mali.so", GLES: "libGLES_mali.so"}},
 		{"software only", []string{"egl.cfg", "libGLES_android.so"}, Driver{}},
 		{"half a pair", []string{"libEGL_adreno.so"}, Driver{}},
