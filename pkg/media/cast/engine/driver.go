@@ -21,7 +21,7 @@ func findDriver(dirs []string) Driver {
 		if err != nil {
 			continue
 		}
-		var egl, gles string
+		var egl, gles, single string
 		for _, e := range entries {
 			name := e.Name()
 			if !strings.HasSuffix(name, ".so") || name == androidSoftware {
@@ -29,7 +29,10 @@ func findDriver(dirs []string) Driver {
 			}
 			switch {
 			case strings.HasPrefix(name, "libGLES_"):
-				return Driver{EGL: name, GLES: name}
+				// Single-file driver: fallback only, so a libEGL_+libGLESv2_ pair in the same directory still wins.
+				if single == "" {
+					single = name
+				}
 			case strings.HasPrefix(name, "libEGL_"):
 				egl = name
 			case strings.HasPrefix(name, "libGLESv2_"):
@@ -38,6 +41,9 @@ func findDriver(dirs []string) Driver {
 		}
 		if egl != "" && gles != "" {
 			return Driver{EGL: egl, GLES: gles}
+		}
+		if single != "" {
+			return Driver{EGL: single, GLES: single}
 		}
 	}
 	return Driver{}
